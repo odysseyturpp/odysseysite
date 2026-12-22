@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ocean-deep: #092B40;
+  --color-ocean-blue: #124B68;
+  --color-ocean-mid: #246783;
+  --color-ocean-light: #DCE8ED;
+  --color-off-white: #F5F7F8;
+  --color-champagne: #B99A69;
+  --color-graphite: #17232B;
+  --color-muted-slate: #788993;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-graphite);
+    background-color: #ffffff;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #246783;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Subtle architectural editorial surfaces for destinations without photography */
+.editorial-plate-deep {
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(185, 154, 105, 0.22), transparent 46%),
+    linear-gradient(155deg, #092B40 0%, #124B68 62%, #092B40 100%);
+}
+
+.editorial-plate-blue {
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(220, 232, 237, 0.16), transparent 48%),
+    linear-gradient(145deg, #124B68 0%, #246783 68%, #092B40 100%);
+}
+
+.editorial-plate-mid {
+  background-image:
+    radial-gradient(circle at 75% 25%, rgba(255, 255, 255, 0.14), transparent 50%),
+    linear-gradient(160deg, #1A5673 0%, #0D3852 100%);
+}
+
+.editorial-plate-ice {
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(185, 154, 105, 0.18), transparent 46%),
+    linear-gradient(150deg, #E8F0F3 0%, #DCE8ED 60%, #C9DCE5 100%);
+}
+
+.editorial-plate-champagne {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(185, 154, 105, 0.24), transparent 55%),
+    linear-gradient(160deg, #14364B 0%, #092B40 100%);
+}
+
+.editorial-grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visit Qatar inspired arched card silhouette */
+.arch-card {
+  border-radius: 160px 160px 24px 24px;
+}
+
+/* Cinematic ambient animations (compositor-only, respects prefers-reduced-motion) */
+@keyframes ken-burns-slow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns-slow 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    box-shadow: 0 12px 30px rgba(37, 211, 102, 0.35), 0 0 0 0 rgba(37, 211, 102, 0.45);
+  }
+  50% {
+    box-shadow: 0 16px 34px rgba(37, 211, 102, 0.45), 0 0 0 10px rgba(37, 211, 102, 0);
+  }
+}
+
+.animate-whatsapp-glow {
+  animation: pulse-soft 3.2s ease-in-out infinite;
+}
+
+/* Hide native scrollbar on clean editorial carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Continuous ocean-deep canvas helper for editorial storytelling */
+.ocean-canvas {
+  background: linear-gradient(
+    180deg,
+    #092B40 0%,
+    #061B29 14%,
+    #0B3249 32%,
+    #072132 50%,
+    #0C354E 68%,
+    #072030 84%,
+    #061B29 100%
+  );
+}
+
+.ocean-glass-panel {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(12px);
+}
+
+.ocean-glass-panel-strong {
+  background: rgba(6, 26, 39, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+}
+
+@keyframes stage-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-stage-progress {
+  transform-origin: left center;
+  animation: stage-progress 5.5s linear forwards;
+}
+

@@ -1,0 +1,8 @@
+{
+  "name": "Remix Odyssey Tur",
+  "description": "Portal editorial e agência de viagens brasileira especializada em destinos nacionais e internacionais, experiências personalizadas, parques temáticos, cruzeiros e excursões.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

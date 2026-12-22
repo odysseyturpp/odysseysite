@@ -1,0 +1,375 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'odysseyturpp@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function isOptionalNumber(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isOptionalStringList(data, key, maxSize) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxSize &&
+        (data[key].size() == 0 || (data[key][0] is string && data[key][0].size() <= 600))
+      );
+    }
+
+    // Validation Blueprints
+    function isValidDestination(data) {
+      return data.keys().hasAll(['slug', 'name', 'country', 'region', 'excerpt', 'description', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'name', 'country', 'region', 'excerpt', 'description', 'coverImage', 'gallery', 'videoUrl', 'attractions', 'gastronomy', 'curiosities', 'bestTime', 'experiences', 'usefulInfo', 'coordinates', 'tone', 'seoTitle', 'seoDescription', 'featured', 'published', 'isDemo', 'createdAt', 'updatedAt'])
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 80
+        && data.region is string && data.region in ['Brasil', 'América do Sul', 'Europa', 'América do Norte', 'Caribe', 'Ásia', 'Oriente Médio', 'Oceania', 'África']
+        && data.excerpt is string && data.excerpt.size() <= 320
+        && data.description is string && data.description.size() <= 5000
+        && isOptionalString(data, 'coverImage', 600)
+        && isOptionalStringList(data, 'gallery', 8)
+        && isOptionalString(data, 'videoUrl', 600)
+        && isOptionalStringList(data, 'attractions', 10)
+        && isOptionalString(data, 'gastronomy', 1500)
+        && isOptionalString(data, 'curiosities', 1500)
+        && isOptionalString(data, 'bestTime', 240)
+        && isOptionalStringList(data, 'experiences', 8)
+        && isOptionalString(data, 'usefulInfo', 1500)
+        && isOptionalString(data, 'coordinates', 80)
+        && (!( 'tone' in data) || (data.tone is string && data.tone in ['deep', 'blue', 'mid', 'ice', 'champagne']))
+        && isOptionalString(data, 'seoTitle', 160)
+        && isOptionalString(data, 'seoDescription', 320)
+        && data.featured is bool
+        && data.published is bool
+        && isOptionalBool(data, 'isDemo')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll(['slug', 'title', 'description', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'title', 'subtitle', 'description', 'coverImage', 'filterRegion', 'order', 'published', 'createdAt', 'updatedAt'])
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9-]+$')
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && isOptionalString(data, 'subtitle', 240)
+        && data.description is string && data.description.size() <= 2500
+        && isOptionalString(data, 'coverImage', 600)
+        && isOptionalString(data, 'filterRegion', 80)
+        && isOptionalNumber(data, 'order', 0, 1000)
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPark(data) {
+      return data.keys().hasAll(['slug', 'name', 'location', 'category', 'scope', 'description', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'name', 'location', 'category', 'scope', 'description', 'coverImage', 'highlights', 'ticketUrl', 'published', 'createdAt', 'updatedAt'])
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.location is string && data.location.size() <= 120
+        && data.category is string && data.category in ['Temático', 'Aquático', 'Complexo']
+        && data.scope is string && data.scope in ['Internacional', 'Nacional']
+        && data.description is string && data.description.size() <= 2000
+        && isOptionalString(data, 'coverImage', 600)
+        && isOptionalString(data, 'highlights', 800)
+        && isOptionalString(data, 'ticketUrl', 600)
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCruise(data) {
+      return data.keys().hasAll(['company', 'shipName', 'route', 'scope', 'description', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['company', 'shipName', 'route', 'duration', 'scope', 'description', 'coverImage', 'videoUrl', 'experienceInfo', 'offersConditions', 'published', 'createdAt', 'updatedAt'])
+        && data.company is string && data.company.size() >= 2 && data.company.size() <= 120
+        && data.shipName is string && data.shipName.size() >= 2 && data.shipName.size() <= 120
+        && data.route is string && data.route.size() >= 2 && data.route.size() <= 200
+        && isOptionalString(data, 'duration', 80)
+        && data.scope is string && data.scope in ['Nacional', 'Internacional']
+        && data.description is string && data.description.size() <= 3000
+        && isOptionalString(data, 'coverImage', 600)
+        && isOptionalString(data, 'videoUrl', 600)
+        && isOptionalString(data, 'experienceInfo', 1500)
+        && isOptionalString(data, 'offersConditions', 1000)
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExcursion(data) {
+      return data.keys().hasAll(['title', 'destination', 'date', 'availability', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'destination', 'date', 'time', 'boardingLocation', 'priceText', 'agePolicy', 'transportInfo', 'availability', 'description', 'coverImage', 'published', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.destination is string && data.destination.size() >= 2 && data.destination.size() <= 120
+        && data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && isOptionalString(data, 'time', 40)
+        && isOptionalString(data, 'boardingLocation', 240)
+        && isOptionalString(data, 'priceText', 120)
+        && isOptionalString(data, 'agePolicy', 240)
+        && isOptionalString(data, 'transportInfo', 320)
+        && data.availability is string && data.availability in ['Disponível', 'Últimas vagas', 'Lista de espera', 'Esgotado']
+        && isOptionalString(data, 'description', 2500)
+        && isOptionalString(data, 'coverImage', 600)
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInstagramPost(data) {
+      return data.keys().hasAll(['postUrl', 'mediaType', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['caption', 'imageUrl', 'postUrl', 'mediaType', 'published', 'createdAt', 'updatedAt'])
+        && isOptionalString(data, 'caption', 500)
+        && isOptionalString(data, 'imageUrl', 600)
+        && data.postUrl is string && data.postUrl.size() >= 8 && data.postUrl.size() <= 600
+        && data.mediaType is string && data.mediaType in ['image', 'video']
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResource(data) {
+      return data.keys().hasAll(['title', 'fileUrl', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'description', 'fileUrl', 'category', 'published', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && isOptionalString(data, 'description', 500)
+        && data.fileUrl is string && data.fileUrl.size() >= 8 && data.fileUrl.size() <= 600
+        && isOptionalString(data, 'category', 80)
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly([
+          'whatsappNumber', 'vipGroupUrl', 'instagramHandle', 'instagramUrl',
+          'contactEmail', 'logoUrl', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
+          'heroVideoUrl', 'aboutText', 'legalInfo', 'seoTitle', 'seoDescription',
+          'storeFlightsUrl', 'storeHotelsUrl', 'storePackagesUrl',
+          'storeCruisesUrl', 'storeParksUrl', 'storeTransfersUrl', 'updatedAt'
+        ])
+        && isOptionalString(data, 'whatsappNumber', 40)
+        && isOptionalString(data, 'vipGroupUrl', 600)
+        && isOptionalString(data, 'instagramHandle', 80)
+        && isOptionalString(data, 'instagramUrl', 300)
+        && isOptionalString(data, 'contactEmail', 160)
+        && isOptionalString(data, 'logoUrl', 600)
+        && isOptionalString(data, 'heroTitle', 160)
+        && isOptionalString(data, 'heroSubtitle', 360)
+        && isOptionalString(data, 'heroImageUrl', 600)
+        && isOptionalString(data, 'heroVideoUrl', 600)
+        && isOptionalString(data, 'aboutText', 2000)
+        && isOptionalString(data, 'legalInfo', 1000)
+        && isOptionalString(data, 'seoTitle', 160)
+        && isOptionalString(data, 'seoDescription', 320)
+        && isOptionalString(data, 'storeFlightsUrl', 600)
+        && isOptionalString(data, 'storeHotelsUrl', 600)
+        && isOptionalString(data, 'storePackagesUrl', 600)
+        && isOptionalString(data, 'storeCruisesUrl', 600)
+        && isOptionalString(data, 'storeParksUrl', 600)
+        && isOptionalString(data, 'storeTransfersUrl', 600)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['type', 'name', 'email', 'status', 'createdAt'])
+        && data.keys().hasOnly([
+          'type', 'name', 'whatsapp', 'email', 'destination', 'origin',
+          'travelPeriod', 'adults', 'children', 'experienceType', 'message',
+          'status', 'createdAt'
+        ])
+        && data.type is string && data.type in ['trip_plan', 'contact']
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 140
+        && isOptionalString(data, 'whatsapp', 40)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && isOptionalString(data, 'destination', 140)
+        && isOptionalString(data, 'origin', 140)
+        && isOptionalString(data, 'travelPeriod', 120)
+        && isOptionalNumber(data, 'adults', 1, 50)
+        && isOptionalNumber(data, 'children', 0, 50)
+        && isOptionalString(data, 'experienceType', 120)
+        && isOptionalString(data, 'message', 2500)
+        && data.status is string && data.status in ['new', 'in_progress', 'resolved']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && isOptionalString(data, 'displayName', 120)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['authorName', 'tripLabel', 'comment', 'rating', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['authorName', 'city', 'tripLabel', 'tripDate', 'comment', 'rating', 'isExample', 'published', 'createdAt', 'updatedAt'])
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100
+        && isOptionalString(data, 'city', 80)
+        && data.tripLabel is string && data.tripLabel.size() >= 2 && data.tripLabel.size() <= 120
+        && isOptionalString(data, 'tripDate', 60)
+        && data.comment is string && data.comment.size() >= 15 && data.comment.size() <= 1200
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && isOptionalBool(data, 'isExample')
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Public catalog collections
+    match /destinations/{destinationId} {
+      allow get: if isValidId(destinationId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(destinationId) && isValidDestination(incoming()) && isAdmin()
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(destinationId) && isValidDestination(incoming()) && isAdmin()
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(destinationId) && isAdmin();
+    }
+
+    match /experiences/{experienceId} {
+      allow get: if isValidId(experienceId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(experienceId) && isValidExperience(incoming()) && isAdmin()
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(experienceId) && isValidExperience(incoming()) && isAdmin()
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(experienceId) && isAdmin();
+    }
+
+    match /parks/{parkId} {
+      allow get: if isValidId(parkId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(parkId) && isValidPark(incoming()) && isAdmin()
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(parkId) && isValidPark(incoming()) && isAdmin()
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(parkId) && isAdmin();
+    }
+
+    match /cruises/{cruiseId} {
+      allow get: if isValidId(cruiseId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(cruiseId) && isValidCruise(incoming()) && isAdmin()
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(cruiseId) && isValidCruise(incoming()) && isAdmin()
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(cruiseId) && isAdmin();
+    }
+
+    match /excursions/{excursionId} {
+      allow get: if isValidId(excursionId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(excursionId) && isValidExcursion(incoming()) && isAdmin()
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(excursionId) && isValidExcursion(incoming()) && isAdmin()
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(excursionId) && isAdmin();
+    }
+
+    match /instagramPosts/{postId} {
+      allow get: if isValidId(postId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(postId) && isValidInstagramPost(incoming()) && isAdmin()
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(postId) && isValidInstagramPost(incoming()) && isAdmin()
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    match /resources/{resourceId} {
+      allow get: if isValidId(resourceId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(resourceId) && isValidResource(incoming()) && isAdmin()
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(resourceId) && isValidResource(incoming()) && isAdmin()
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(resourceId) && isAdmin();
+    }
+
+    // Public non-PII site settings
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'site';
+      allow create, update: if isValidId(settingId) && settingId == 'site'
+        && isValidSiteSettings(incoming()) && isAdmin()
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Lead capture inquiries (PII: public create only, admin read/update/delete)
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId) && isValidInquiry(incoming()) && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // Authorized admin directory
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && ((isSignedIn() && request.auth.uid == uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isValidAdminMember(incoming()) && isAdmin()
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // Traveler reviews (public can read published & submit pending moderation; admins moderate all)
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(reviewId) && isValidReview(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().published == false);
+      allow update: if isValidId(reviewId) && isValidReview(incoming()) && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+  }
+}
