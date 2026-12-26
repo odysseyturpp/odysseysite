@@ -9,6 +9,8 @@ Ao conectar o repositório do GitHub no painel da Cloudflare, use:
 - **Framework preset**: `Vite` (ou `None`)
 - **Build command**: `npm run build`
 - **Build output directory**: `dist`
+- **Deploy command (Workers Builds)**: `npx wrangler deploy` (o `wrangler.jsonc` também executa `npm run build` automaticamente via `build.command`)
+- **Comando local de deploy**: `npm run deploy`
 - **Versão do Node.js**: `22` (já definida em `.node-version`)
 
 > Nenhuma variável de ambiente de servidor é necessária para o site público ou para o Firebase.
@@ -16,7 +18,7 @@ Ao conectar o repositório do GitHub no painel da Cloudflare, use:
 ## 2. Rotas da aplicação (SPA)
 
 - Para **Cloudflare Pages**: o arquivo `public/_redirects` (`/* /index.html 200`) já garante que rotas como `/parques`, `/cruzeiros`, `/excursoes`, `/destinos/...` e `/admin` funcionem ao recarregar a página.
-- Para **Cloudflare Workers (Static Assets)**: o arquivo `wrangler.jsonc` já define `"not_found_handling": "single-page-application"` apontando para `./dist`.
+- Para **Cloudflare Workers (Static Assets)**: o arquivo `wrangler.jsonc` já define `"build": { "command": "npm run build" }` e `"not_found_handling": "single-page-application"` apontando para `./dist`.
 - Os cabeçalhos de segurança e cache estão em `public/_headers`.
 
 ## 3. Passo obrigatório para o login do `/admin`
