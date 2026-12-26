@@ -112,7 +112,7 @@ export const TravelerReviews: React.FC<TravelerReviewsProps> = ({
             {visibleReviews.map((review) => (
               <article
                 key={review.id}
-                className={`rounded-3xl p-8 lg:p-10 border flex flex-col justify-between gap-6 hover:-translate-y-1 transition-transform duration-300 ${
+                className={`rounded-3xl p-6 sm:p-8 lg:p-10 border flex flex-col justify-between gap-6 hover:-translate-y-1 transition-transform duration-300 ${
                   isDark
                     ? 'bg-white/[0.045] border-white/12 backdrop-blur-md'
                     : 'bg-white border-[#092B40]/8'

@@ -91,17 +91,26 @@ export const FeaturedDestinationsBento: React.FC<FeaturedDestinationsBentoProps>
   return (
     <section className="relative py-20 lg:py-28 overflow-hidden">
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 lg:mb-12">
-          <div className="space-y-3 max-w-xl">
-            <p className="text-xs font-medium tracking-[0.14em] text-[#B99A69]">
-              Curadoria visual
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-white leading-[1.1]">
-              Destinos em destaque
-            </h2>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 lg:gap-6 mb-8 lg:mb-12">
+          <div className="flex items-end justify-between gap-4">
+            <div className="space-y-2.5 sm:space-y-3 max-w-xl">
+              <p className="text-xs font-medium tracking-[0.14em] text-[#B99A69]">
+                Curadoria visual
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-white leading-[1.1]">
+                Destinos em destaque
+              </h2>
+            </div>
+            <Link
+              to="/destinos"
+              className="lg:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-[#DCE8ED] border-b border-white/30 pb-1 hover:text-white hover:border-[#B99A69] transition-colors whitespace-nowrap shrink-0"
+            >
+              Ver todos
+              <ArrowRight size={13} />
+            </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 lg:gap-6">
+          <div className="flex items-center gap-4 lg:gap-6">
             <div
               role="tablist"
               aria-label="Filtrar destinos em destaque"
@@ -133,7 +142,7 @@ export const FeaturedDestinationsBento: React.FC<FeaturedDestinationsBentoProps>
 
             <Link
               to="/destinos"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#DCE8ED] border-b border-white/30 pb-1 hover:text-white hover:border-[#B99A69] transition-colors whitespace-nowrap shrink-0"
+              className="hidden lg:inline-flex items-center gap-1.5 text-sm font-medium text-[#DCE8ED] border-b border-white/30 pb-1 hover:text-white hover:border-[#B99A69] transition-colors whitespace-nowrap shrink-0"
             >
               Ver todos
               <ArrowRight size={14} />
@@ -251,14 +260,18 @@ export const FeaturedDestinationsBento: React.FC<FeaturedDestinationsBentoProps>
               )}
             </div>
 
-            {/* Bottom 3 equal visual tiles (4 + 4 + 4 = 12 cols) */}
+            {/* Bottom 3 balanced visual tiles (zero clipped cards on mobile) */}
             {bottomRow.length > 0 && (
-              <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-6 px-6 scroll-px-6 lg:mx-0 lg:px-0 lg:scroll-px-0 lg:grid lg:grid-cols-3 lg:gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
                 {bottomRow.map((dest, idx) => (
                   <Link
                     key={dest.id}
                     to={`/destinos/${dest.slug}`}
-                    className="group relative snap-start shrink-0 w-[72vw] sm:w-[300px] lg:w-auto h-[230px] sm:h-[250px] lg:h-[264px] rounded-3xl overflow-hidden bg-[#0B3249] border border-white/10"
+                    className={`group relative rounded-3xl overflow-hidden bg-[#0B3249] border border-white/10 ${
+                      idx === 2 && bottomRow.length === 3
+                        ? 'col-span-2 sm:col-span-1 h-[200px] sm:h-[250px] lg:h-[264px]'
+                        : 'h-[200px] sm:h-[250px] lg:h-[264px]'
+                    }`}
                   >
                     <EditorialMedia
                       src={dest.coverImage}
@@ -269,19 +282,19 @@ export const FeaturedDestinationsBento: React.FC<FeaturedDestinationsBentoProps>
                     />
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#051824]/92 via-[#051824]/18 to-transparent"
+                      className="absolute inset-0 bg-gradient-to-t from-[#051824]/92 via-[#051824]/22 to-transparent"
                     />
-                    <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 flex items-end justify-between gap-3">
+                    <div className="absolute bottom-0 inset-x-0 p-4 sm:p-6 flex items-end justify-between gap-2.5 sm:gap-3">
                       <div className="min-w-0 space-y-0.5">
                         <p className="text-[11px] text-[#B99A69] truncate">
                           {formatMeta(dest)}
                         </p>
-                        <h3 className="font-display text-2xl text-white leading-tight truncate">
+                        <h3 className="font-display text-lg sm:text-2xl text-white leading-tight line-clamp-2">
                           {dest.name}
                         </h3>
                       </div>
                       <ArrowUpRight
-                        size={18}
+                        size={17}
                         className="text-white/80 group-hover:text-[#B99A69] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
                       />
                     </div>

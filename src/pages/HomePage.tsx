@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Compass,
   Headphones,
-  Instagram,
   MessageCircle,
   ShieldCheck,
   ShoppingBag,
@@ -30,6 +29,10 @@ import { TravelerReviews } from '../components/TravelerReviews';
 import { FeaturedDestinationsBento } from '../components/FeaturedDestinationsBento';
 import { ExperiencesAccordionGallery } from '../components/ExperiencesAccordionGallery';
 import { ParksCinemaStage } from '../components/ParksCinemaStage';
+import {
+  FACEBOOK_DEFAULT_URL,
+  TravelJournalSocial,
+} from '../components/TravelJournalSocial';
 import { EDITORIAL_EASE, RevealBlock } from '../components/MotionPrimitives';
 import { buildWhatsappUrl, isValidHttpUrl } from '../utils/whatsapp';
 
@@ -83,6 +86,9 @@ export const HomePage: React.FC = () => {
   const instagramUrl = isValidHttpUrl(settings.instagramUrl)
     ? settings.instagramUrl!
     : 'https://www.instagram.com/odysseytur.viagens/';
+  const facebookUrl = isValidHttpUrl(settings.facebookUrl)
+    ? settings.facebookUrl!
+    : FACEBOOK_DEFAULT_URL;
 
   const configuredStoreLinks = ONLINE_STORE_CATEGORIES.filter((cat) =>
     isValidHttpUrl(settings[cat.key]),
@@ -163,7 +169,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* Hero main content grid */}
-        <div className="relative z-10 max-w-[1440px] mx-auto w-full px-6 lg:px-12 pt-28 sm:pt-32 lg:pt-40 pb-8 lg:pb-10 flex-1 flex items-center">
+        <div className="relative z-10 max-w-[1440px] mx-auto w-full px-6 lg:px-12 pt-24 sm:pt-32 lg:pt-40 pb-6 lg:pb-10 flex-1 flex items-center">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center w-full">
             <div className="lg:col-span-6 space-y-6">
               <AnimatePresence mode="wait">
@@ -228,6 +234,52 @@ export const HomePage: React.FC = () => {
                     <ArrowRight size={16} />
                   </Link>
                 )}
+              </div>
+
+              {/* Mobile balanced 3x2 visual destination grid — zero clipped cards */}
+              <div className="lg:hidden pt-2 grid grid-cols-3 gap-2.5">
+                {HERO_SLIDES.map((slide, idx) => {
+                  const isCurrent = idx === activeSlide;
+                  return (
+                    <button
+                      key={`mob-${slide.id}`}
+                      type="button"
+                      onClick={() => {
+                        if (isCurrent) {
+                          navigate(slide.to);
+                        } else {
+                          setActiveSlide(idx);
+                        }
+                      }}
+                      className={`group relative h-[108px] sm:h-[126px] rounded-2xl overflow-hidden text-left transition-all ${
+                        isCurrent
+                          ? 'ring-2 ring-[#B99A69] shadow-lg shadow-black/35'
+                          : 'opacity-85 border border-white/15'
+                      }`}
+                      aria-label={
+                        isCurrent ? `Abrir ${slide.shortTitle}` : `Visualizar ${slide.shortTitle}`
+                      }
+                    >
+                      <img
+                        src={slide.image}
+                        alt={slide.shortTitle}
+                        className="w-full h-full object-cover"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#092B40]/95 via-[#092B40]/30 to-transparent"
+                      />
+                      <div className="absolute bottom-0 inset-x-0 p-2">
+                        <p className="text-[9px] font-medium tracking-[0.04em] text-[#DFC18C] truncate">
+                          {slide.regionLabel === 'Coleção Odyssey Tur' ? 'Coleção' : slide.regionLabel}
+                        </p>
+                        <p className="font-display text-[13px] text-white leading-tight truncate">
+                          {slide.shortTitle}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -317,8 +369,8 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom chapter selector strip */}
-        <div className="relative z-10 max-w-[1440px] mx-auto w-full px-6 lg:px-12 pb-8 sm:pb-16 lg:pb-20">
+        {/* Bottom chapter selector strip (desktop — mobile uses swipeable cards above) */}
+        <div className="hidden lg:block relative z-10 max-w-[1440px] mx-auto w-full px-6 lg:px-12 pb-16 lg:pb-20">
           <div className="relative">
             <div className="flex gap-5 sm:gap-6 overflow-x-auto no-scrollbar border-t border-white/15 pt-4 pr-10">
               {HERO_SLIDES.map((slide, idx) => {
@@ -354,21 +406,21 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* DIRECT ONLINE BOOKING STORE BAR (Frosted Ocean Blue Card) */}
+      {/* DIRECT ONLINE BOOKING STORE BAR (White Contrast Card) */}
       <section className="relative z-20 mt-6 sm:-mt-10 px-4 sm:px-6 lg:px-12">
-        <div className="max-w-[1200px] mx-auto ocean-glass-panel-strong rounded-3xl shadow-2xl shadow-black/35 px-5 py-6 sm:px-6 lg:px-10 lg:py-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 lg:gap-6">
-          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#B99A69]/18 text-[#B99A69] flex items-center justify-center shrink-0">
+        <div className="max-w-[1200px] mx-auto bg-white text-[#092B40] border border-[#DCE8ED]/80 rounded-3xl shadow-2xl shadow-black/25 px-5 py-6 sm:px-6 lg:px-10 lg:py-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 lg:gap-6">
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#DCE8ED]/65 text-[#092B40] flex items-center justify-center shrink-0">
               <ShoppingBag size={20} className="sm:w-[22px] sm:h-[22px]" />
             </div>
-            <div className="space-y-1">
-              <p className="text-[11px] sm:text-xs font-medium tracking-[0.12em] text-[#B99A69]">
+            <div className="space-y-1 min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold tracking-[0.12em] text-[#9A7A4A]">
                 Loja online Odyssey Tur
               </p>
-              <h2 className="font-display text-xl sm:text-[26px] text-white leading-tight">
+              <h2 className="font-display text-xl sm:text-[26px] text-[#092B40] leading-tight">
                 Compre pacotes, passagens e hotéis direto no nosso site.
               </h2>
-              <p className="text-sm text-[#DCE8ED]/80 leading-relaxed">
+              <p className="text-sm text-[#355162] leading-relaxed">
                 Pesquise datas, compare opções e finalize sua reserva online com autonomia.
               </p>
             </div>
@@ -380,7 +432,7 @@ export const HomePage: React.FC = () => {
                 href={mainStoreUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-[#B99A69] text-[#092B40] text-sm font-semibold hover:bg-white transition-colors shadow-sm whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 sm:py-4 rounded-full bg-[#092B40] text-white text-xs sm:text-sm font-semibold hover:bg-[#124B68] transition-colors shadow-lg shadow-[#092B40]/15 whitespace-nowrap"
               >
                 <ShoppingBag size={16} />
                 Acessar site de compras
@@ -389,7 +441,7 @@ export const HomePage: React.FC = () => {
             ) : (
               <a
                 href="#loja-online"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-[#B99A69] text-[#092B40] text-sm font-semibold hover:bg-white transition-colors shadow-sm whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 sm:py-4 rounded-full bg-[#092B40] text-white text-xs sm:text-sm font-semibold hover:bg-[#124B68] transition-colors shadow-lg shadow-[#092B40]/15 whitespace-nowrap"
               >
                 <ShoppingBag size={16} />
                 Acessar site de compras
@@ -401,7 +453,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* SECTION 2 — DESCUBRA O MUNDO (Arched-Card Carousel) */}
-      <section id="descubra" className="relative py-20 lg:py-28 overflow-hidden">
+      <section id="descubra" className="relative py-16 sm:py-20 lg:py-28 overflow-hidden scroll-mt-24">
         <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
           <RevealBlock className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12 lg:mb-14">
             <div className="max-w-2xl space-y-3">
@@ -420,7 +472,7 @@ export const HomePage: React.FC = () => {
                 Ver todos os destinos
                 <ArrowRight size={15} />
               </Link>
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => scrollArch(-1)}
@@ -443,13 +495,13 @@ export const HomePage: React.FC = () => {
 
           <div
             ref={archScrollRef}
-            className="flex gap-4 sm:gap-5 lg:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-6 px-6 scroll-px-6 lg:mx-0 lg:px-0 lg:scroll-px-0 pb-4"
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-5 lg:flex lg:gap-6 lg:overflow-x-auto lg:no-scrollbar lg:snap-x lg:snap-mandatory lg:pb-4"
           >
             {DISCOVERY_PATHS.map((path) => (
               <Link
                 key={path.id}
                 to={path.to}
-                className="group relative snap-start shrink-0 w-[74vw] sm:w-[270px] lg:w-[288px] h-[340px] sm:h-[380px] arch-card overflow-hidden flex flex-col justify-end text-white border border-white/10 transition-transform duration-300 hover:-translate-y-1.5"
+                className="group relative lg:snap-start lg:shrink-0 w-full lg:w-[288px] h-[220px] sm:h-[270px] lg:h-[380px] arch-card overflow-hidden flex flex-col justify-end text-white border border-white/10 transition-transform duration-300 hover:-translate-y-1.5"
               >
                 <EditorialMedia
                   src={path.image}
@@ -463,14 +515,14 @@ export const HomePage: React.FC = () => {
                 {path.image && (
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#04141F]/92 via-[#04141F]/22 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#04141F]/94 via-[#04141F]/28 to-transparent"
                   />
                 )}
-                <div className="relative z-10 p-7 space-y-1.5">
-                  <p className="text-[11px] font-medium tracking-[0.14em] tabular-nums text-[#B99A69]">
+                <div className="relative z-10 p-4 sm:p-5 lg:p-7 space-y-1 lg:space-y-1.5">
+                  <p className="text-[10px] sm:text-[11px] font-medium tracking-[0.1em] lg:tracking-[0.14em] tabular-nums text-[#B99A69] truncate">
                     {path.coordinates}
                   </p>
-                  <h3 className="font-display text-2xl lg:text-3xl leading-tight text-white">
+                  <h3 className="font-display text-lg sm:text-xl lg:text-3xl leading-tight text-white">
                     {path.label}
                   </h3>
                 </div>
@@ -489,7 +541,7 @@ export const HomePage: React.FC = () => {
       {/* SECTION 5 — COMUNIDADE VIP & SMARTPHONE WHATSAPP MOCKUP */}
       <section id="comunidade" className="relative py-20 lg:py-28">
         <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-          <div className="relative bg-white text-[#092B40] rounded-[32px] overflow-hidden px-8 py-14 sm:px-12 lg:px-16 lg:py-20 shadow-2xl shadow-black/30">
+          <div className="relative bg-white text-[#092B40] rounded-[28px] sm:rounded-[32px] overflow-hidden px-5 py-10 sm:px-12 sm:py-14 lg:px-16 lg:py-20 shadow-2xl shadow-black/30">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full border border-[#092B40]/8"
@@ -499,7 +551,7 @@ export const HomePage: React.FC = () => {
               className="pointer-events-none absolute -right-6 top-1/2 -translate-y-1/2 w-[380px] h-[380px] rounded-full bg-[#DCE8ED]/55"
             />
 
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-7 space-y-6">
                 <p className="text-xs font-semibold tracking-[0.14em] text-[#9A7A4A]">
                   Comunidade VIP Odyssey Tur
@@ -520,13 +572,13 @@ export const HomePage: React.FC = () => {
                   <li className="border-l-2 border-[#B99A69]/75 pl-3">Atendimento humano direto</li>
                 </ul>
 
-                <div className="flex flex-wrap items-center gap-4 pt-4">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-3">
                   {hasVipUrl ? (
                     <a
                       href={settings.vipGroupUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#092B40] text-white text-sm font-semibold hover:bg-[#124B68] transition-colors shadow-lg shadow-[#092B40]/20"
+                      className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-4 rounded-full bg-[#092B40] text-white text-sm font-semibold hover:bg-[#124B68] transition-colors shadow-lg shadow-[#092B40]/20"
                     >
                       <Users size={18} />
                       Entrar na Comunidade VIP
@@ -537,7 +589,7 @@ export const HomePage: React.FC = () => {
                       href={whatsappVipUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#092B40] text-white text-sm font-semibold hover:bg-[#124B68] transition-colors shadow-lg shadow-[#092B40]/20"
+                      className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-4 rounded-full bg-[#092B40] text-white text-sm font-semibold hover:bg-[#124B68] transition-colors shadow-lg shadow-[#092B40]/20"
                     >
                       <Users size={18} />
                       Pedir acesso à Comunidade VIP
@@ -546,7 +598,7 @@ export const HomePage: React.FC = () => {
                   ) : (
                     <Link
                       to="/contato"
-                      className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#092B40] text-white text-sm font-semibold hover:bg-[#124B68] transition-colors shadow-lg shadow-[#092B40]/20"
+                      className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-4 rounded-full bg-[#092B40] text-white text-sm font-semibold hover:bg-[#124B68] transition-colors shadow-lg shadow-[#092B40]/20"
                     >
                       <Users size={18} />
                       Quero entrar na Comunidade VIP
@@ -559,7 +611,7 @@ export const HomePage: React.FC = () => {
                       href={whatsappHeroUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-[#25D366] text-white text-sm font-semibold hover:bg-[#1FB858] transition-colors shadow-sm"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-[#25D366] text-white text-sm font-semibold hover:bg-[#1FB858] transition-colors shadow-sm"
                     >
                       <MessageCircle size={17} />
                       Falar no WhatsApp
@@ -731,80 +783,15 @@ export const HomePage: React.FC = () => {
       {/* SECTION 10 — DEPOIMENTOS DE VIAJANTES */}
       <TravelerReviews reviews={reviews} variant="dark" />
 
-      {/* SECTION 11 — INSTAGRAM (@odysseytur.viagens) */}
-      <section className="relative py-20 lg:py-28 border-t border-white/10">
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
-            <div className="space-y-2">
-              <p className="text-xs font-medium tracking-[0.14em] text-[#B99A69]">
-                Diário de bordo
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl text-white">
-                {settings.instagramHandle || '@odysseytur.viagens'}
-              </h2>
-            </div>
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/25 text-sm font-semibold text-white hover:bg-[#B99A69] hover:border-[#B99A69] hover:text-[#092B40] transition-colors w-fit"
-            >
-              <Instagram size={16} />
-              Seguir no Instagram
-            </a>
-          </div>
-
-          {instagramPosts.length > 0 ? (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-              {instagramPosts.slice(0, 8).map((post) => (
-                <a
-                  key={post.id}
-                  href={post.postUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group block space-y-2.5"
-                >
-                  <div className="aspect-square rounded-3xl overflow-hidden bg-white/5 border border-white/10">
-                    <EditorialMedia
-                      src={post.imageUrl}
-                      alt={post.caption || 'Publicação Odyssey Tur no Instagram'}
-                      tone="blue"
-                      label={post.mediaType === 'video' ? 'Vídeo' : 'Post'}
-                      className="w-full h-full"
-                      imgClassName="group-hover:scale-105"
-                    />
-                  </div>
-                  {post.caption && (
-                    <p className="text-xs text-[#DCE8ED]/70 line-clamp-2">{post.caption}</p>
-                  )}
-                </a>
-              ))}
-            </div>
-          ) : (
-            <div className="ocean-glass-panel rounded-3xl p-10 lg:p-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-xl">
-                <h3 className="font-display text-2xl text-white">
-                  Acompanhe bastidores, destinos e novidades reais no perfil oficial.
-                </h3>
-                <p className="text-sm text-[#DCE8ED]/75 leading-relaxed">
-                  Não exibimos publicações fictícias. As fotos e vídeos do perfil{' '}
-                  {settings.instagramHandle || '@odysseytur.viagens'} podem ser
-                  cadastrados diretamente pelo painel administrativo.
-                </p>
-              </div>
-              <a
-                href={instagramUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#B99A69] text-[#092B40] text-sm font-semibold hover:bg-white whitespace-nowrap shrink-0 transition-colors"
-              >
-                Abrir perfil no Instagram
-                <ArrowUpRight size={15} />
-              </a>
-            </div>
-          )}
-        </div>
-      </section>
+      {/* SECTION 11 — DIÁRIO DE BORDO (Interactive Multi-Network Social Hub) */}
+      <TravelJournalSocial
+        instagramHandle={settings.instagramHandle}
+        instagramUrl={instagramUrl}
+        facebookUrl={facebookUrl}
+        vipGroupUrl={settings.vipGroupUrl}
+        whatsappNumber={settings.whatsappNumber}
+        instagramPosts={instagramPosts}
+      />
 
       {/* SECTION 12 — A ODYSSEY TUR */}
       <section className="relative py-20 lg:py-28 border-t border-white/10">
@@ -1034,9 +1021,29 @@ export const HomePage: React.FC = () => {
               Planejar minha viagem
               <ArrowRight size={16} />
             </Link>
+            {mainStoreUrl ? (
+              <a
+                href={mainStoreUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-white/50 bg-white/10 text-white text-sm font-semibold hover:bg-white hover:text-[#092B40] transition-colors"
+              >
+                <ShoppingBag size={16} />
+                Compre online
+                <ArrowUpRight size={15} />
+              </a>
+            ) : (
+              <a
+                href="#loja-online"
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-white/50 bg-white/10 text-white text-sm font-semibold hover:bg-white hover:text-[#092B40] transition-colors"
+              >
+                <ShoppingBag size={16} />
+                Compre online
+              </a>
+            )}
             <Link
               to="/destinos"
-              className="inline-flex items-center px-8 py-4 rounded-full border border-white/45 text-white text-sm font-medium hover:bg-white/10 transition-colors"
+              className="inline-flex items-center px-8 py-4 rounded-full border border-white/35 text-white text-sm font-medium hover:bg-white/10 transition-colors"
             >
               Descobrir destinos
             </Link>

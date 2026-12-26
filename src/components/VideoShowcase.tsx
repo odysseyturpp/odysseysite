@@ -91,7 +91,7 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ whatsappNumber }) 
               para abrir a prévia cinematográfica com dicas de planejamento.
             </p>
           </div>
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => scrollByAmount(-1)}
@@ -113,14 +113,18 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ whatsappNumber }) 
 
         <div
           ref={scrollRef}
-          className="flex gap-4 sm:gap-5 lg:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-6 px-6 scroll-px-6 lg:mx-0 lg:px-0 lg:scroll-px-0 pb-2"
+          className="grid grid-cols-2 gap-3 sm:flex sm:gap-5 lg:gap-6 sm:overflow-x-auto sm:no-scrollbar sm:snap-x sm:snap-mandatory pb-2"
         >
           {VIDEO_REELS.map((reel, idx) => (
             <button
               key={reel.id}
               type="button"
               onClick={() => setActiveIndex(idx)}
-              className="group relative snap-start shrink-0 w-[74vw] sm:w-[300px] lg:w-[310px] aspect-[9/13] sm:aspect-[9/14] rounded-3xl overflow-hidden text-left bg-[#124B68] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A69]"
+              className={`group relative sm:snap-start sm:shrink-0 rounded-2xl sm:rounded-3xl overflow-hidden text-left bg-[#124B68] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A69] ${
+                idx === 0
+                  ? 'col-span-2 aspect-[16/10] sm:w-[300px] lg:w-[310px] sm:aspect-[9/14]'
+                  : 'aspect-[4/5] sm:w-[300px] lg:w-[310px] sm:aspect-[9/14]'
+              }`}
               aria-label={`Assistir prévia: ${reel.title}`}
             >
               <img
@@ -132,24 +136,32 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ whatsappNumber }) 
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#092B40]/92 via-[#092B40]/18 to-[#092B40]/35"
+                className="absolute inset-0 bg-gradient-to-t from-[#092B40]/94 via-[#092B40]/24 to-[#092B40]/38"
               />
 
-              <div className="absolute top-4 left-4 right-4 flex items-center justify-between text-xs text-white/90">
-                <span className="font-medium tabular-nums">{reel.duration}</span>
-                <span className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center group-hover:bg-[#B99A69] group-hover:border-[#B99A69] group-hover:text-[#092B40] transition-colors">
-                  <Play size={16} fill="currentColor" className="ml-0.5" />
+              <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex items-center justify-between text-xs text-white/90">
+                <span className="font-medium tabular-nums text-[11px] sm:text-xs">{reel.duration}</span>
+                <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center group-hover:bg-[#B99A69] group-hover:border-[#B99A69] group-hover:text-[#092B40] transition-colors">
+                  <Play size={14} fill="currentColor" className="ml-0.5 sm:w-4 sm:h-4" />
                 </span>
               </div>
 
-              <div className="absolute bottom-0 inset-x-0 p-6 space-y-1.5">
-                <p className="text-[11px] font-medium tracking-[0.12em] text-[#B99A69]">
+              <div className="absolute bottom-0 inset-x-0 p-3.5 sm:p-6 space-y-1 sm:space-y-1.5">
+                <p className="text-[10px] sm:text-[11px] font-medium tracking-[0.1em] sm:tracking-[0.12em] text-[#B99A69] truncate">
                   {reel.location}
                 </p>
-                <h3 className="font-display text-2xl text-white leading-snug">
+                <h3
+                  className={`font-display text-white leading-snug ${
+                    idx === 0 ? 'text-xl sm:text-2xl' : 'text-base sm:text-2xl line-clamp-2'
+                  }`}
+                >
                   {reel.title}
                 </h3>
-                <p className="text-xs text-[#DCE8ED]/80 line-clamp-2 leading-relaxed">
+                <p
+                  className={`text-xs text-[#DCE8ED]/80 line-clamp-2 leading-relaxed ${
+                    idx === 0 ? 'block' : 'hidden sm:block'
+                  }`}
+                >
                   {reel.caption}
                 </p>
               </div>

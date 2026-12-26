@@ -257,6 +257,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   vipGroupUrl: 'https://whatsapp.com/channel/0029Vb9BskCKbYMSfdYsDq3w',
   instagramHandle: '@odysseytur.viagens',
   instagramUrl: 'https://www.instagram.com/odysseytur.viagens/',
+  facebookUrl: 'https://www.facebook.com/profile.php?id=61596777734489',
   contactEmail: 'contato@odysseytur.com.br',
   logoUrl: '',
   heroTitle: 'O mundo está esperando por você.',

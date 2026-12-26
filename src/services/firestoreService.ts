@@ -75,6 +75,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
       vipGroupUrl: data.vipGroupUrl || DEFAULT_SITE_SETTINGS.vipGroupUrl,
       instagramHandle: data.instagramHandle || DEFAULT_SITE_SETTINGS.instagramHandle,
       instagramUrl: data.instagramUrl || DEFAULT_SITE_SETTINGS.instagramUrl,
+      facebookUrl: data.facebookUrl || DEFAULT_SITE_SETTINGS.facebookUrl,
       contactEmail: data.contactEmail || DEFAULT_SITE_SETTINGS.contactEmail,
       aboutText: data.aboutText || DEFAULT_SITE_SETTINGS.aboutText,
     };

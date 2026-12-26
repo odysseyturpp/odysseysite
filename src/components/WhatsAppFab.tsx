@@ -68,7 +68,7 @@ export const WhatsAppFab: React.FC = () => {
 
   return (
     <>
-      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:bottom-5 sm:right-5 z-40">
+      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 lg:bottom-5 lg:right-5 z-40">
         {waUrl ? (
           <a
             href={waUrl}

@@ -144,7 +144,7 @@ export const ParksCinemaStage: React.FC<ParksCinemaStageProps> = ({ parks }) => 
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#04141F]/94 via-[#04141F]/22 to-[#04141F]/35"
+            className="absolute inset-0 bg-gradient-to-t from-[#04141F]/96 via-[#04141F]/45 to-[#04141F]/35"
           />
 
           <button
@@ -182,8 +182,8 @@ export const ParksCinemaStage: React.FC<ParksCinemaStageProps> = ({ parks }) => 
           </div>
         </div>
 
-        {/* Interactive Thumbnail Strip */}
-        <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-6 px-6 scroll-px-6 lg:mx-0 lg:px-0 lg:scroll-px-0 lg:grid lg:grid-cols-6">
+        {/* Interactive Thumbnail Grid — aligned flush on all viewports */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
           {visibleParks.map((park, idx) => {
             const active = idx === safeIdx;
             return (
@@ -193,10 +193,10 @@ export const ParksCinemaStage: React.FC<ParksCinemaStageProps> = ({ parks }) => 
                 onClick={() => setActiveIdx(idx)}
                 aria-label={`Destacar ${park.name}`}
                 aria-pressed={active}
-                className={`group relative snap-start shrink-0 w-[44vw] sm:w-[200px] lg:w-auto h-[108px] sm:h-[118px] rounded-2xl overflow-hidden text-left border transition-all duration-300 ${
+                className={`group relative h-[86px] sm:h-[104px] lg:h-[118px] rounded-2xl overflow-hidden text-left border transition-all duration-300 ${
                   active
                     ? 'border-[#B99A69] ring-2 ring-[#B99A69]/40 opacity-100'
-                    : 'border-white/12 opacity-65 hover:opacity-100 hover:border-white/35'
+                    : 'border-white/12 opacity-70 hover:opacity-100 hover:border-white/35'
                 }`}
               >
                 <img
@@ -208,9 +208,9 @@ export const ParksCinemaStage: React.FC<ParksCinemaStageProps> = ({ parks }) => 
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#04141F]/92 via-[#04141F]/28 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-[#04141F]/94 via-[#04141F]/32 to-transparent"
                 />
-                <p className="absolute bottom-2.5 inset-x-3 text-xs font-semibold text-white leading-tight line-clamp-1">
+                <p className="absolute bottom-2 inset-x-2.5 sm:bottom-2.5 sm:inset-x-3 text-[11px] sm:text-xs font-semibold text-white leading-tight line-clamp-1">
                   {park.name}
                 </p>
               </button>

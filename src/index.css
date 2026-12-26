@@ -185,3 +185,49 @@
   animation: stage-progress 5.5s linear forwards;
 }
 
+@keyframes park-twinkle {
+  0%, 100% {
+    opacity: 0.12;
+    transform: translate3d(0, 0, 0) scale(0.85);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(0, -14px, 0) scale(1.15);
+  }
+}
+
+.animate-park-twinkle {
+  animation: park-twinkle 4.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Keep Leaflet panes cleanly contained below fixed site header & modals */
+.odyssey-map-root {
+  isolation: isolate;
+  z-index: 0;
+}
+
+.odyssey-map-root .leaflet-container {
+  font-family: var(--font-sans);
+  background: #eae4d7;
+}
+
+.odyssey-map-root .leaflet-control-attribution {
+  font-size: 9px;
+  line-height: 1.25;
+  padding: 2px 6px;
+  background: rgba(255, 253, 248, 0.85);
+  color: #3f4f5a;
+  backdrop-filter: blur(4px);
+}
+
+.odyssey-map-root .leaflet-control-attribution a {
+  color: #1b2d3a;
+  font-weight: 600;
+}
+
+.odyssey-div-pin {
+  background: transparent;
+  border: 0;
+}
+

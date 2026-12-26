@@ -134,8 +134,8 @@ export const ExperiencesAccordionGallery: React.FC<ExperiencesAccordionGalleryPr
           })}
         </div>
 
-        {/* Mobile / tablet horizontal edge-to-edge poster carousel */}
-        <div className="flex lg:hidden gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-6 px-6 scroll-px-6 pb-2">
+        {/* Mobile / tablet balanced card grid — zero clipped cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:hidden gap-3.5 sm:gap-4">
           {items.map((exp, idx) => {
             const target = exp.filterRegion
               ? `/destinos?regiao=${encodeURIComponent(exp.filterRegion)}`
@@ -144,7 +144,7 @@ export const ExperiencesAccordionGallery: React.FC<ExperiencesAccordionGalleryPr
               <Link
                 key={exp.id}
                 to={target}
-                className="group relative snap-start shrink-0 w-[76vw] sm:w-[300px] h-[380px] rounded-3xl overflow-hidden border border-white/12 bg-[#0B3249]"
+                className="group relative h-[215px] sm:h-[250px] rounded-2xl sm:rounded-3xl overflow-hidden border border-white/12 bg-[#0B3249]"
               >
                 <EditorialMedia
                   src={exp.coverImage || EDITORIAL_MEDIA.maldivesResort}
@@ -155,19 +155,19 @@ export const ExperiencesAccordionGallery: React.FC<ExperiencesAccordionGalleryPr
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#051824]/92 via-[#051824]/15 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-[#051824]/94 via-[#051824]/25 to-transparent"
                 />
-                <div className="absolute bottom-0 inset-x-0 p-6 flex items-end justify-between gap-3">
-                  <div className="space-y-1 min-w-0">
-                    <p className="text-[11px] text-[#B99A69] tracking-[0.12em]">
+                <div className="absolute bottom-0 inset-x-0 p-3.5 sm:p-5 flex items-end justify-between gap-2">
+                  <div className="space-y-0.5 min-w-0">
+                    <p className="text-[10px] sm:text-[11px] text-[#B99A69] tracking-[0.08em] truncate">
                       {String(idx + 1).padStart(2, '0')} · {exp.filterRegion || 'Curadoria'}
                     </p>
-                    <h3 className="font-display text-2xl sm:text-3xl text-white leading-tight">
+                    <h3 className="font-display text-lg sm:text-2xl text-white leading-tight line-clamp-2">
                       {exp.title}
                     </h3>
                   </div>
-                  <span className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shrink-0">
-                    <ArrowUpRight size={17} />
+                  <span className="hidden sm:flex w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white items-center justify-center shrink-0">
+                    <ArrowUpRight size={16} />
                   </span>
                 </div>
               </Link>

@@ -4,6 +4,12 @@ import { useOdyssey } from '../context/OdysseyContext';
 import { submitInquiry } from '../services/firestoreService';
 import { validateContact, ValidationErrors, ContactInput } from '../utils/validation';
 import { buildWhatsappUrl, isValidHttpUrl } from '../utils/whatsapp';
+import {
+  FACEBOOK_DEFAULT_URL,
+  FacebookBrandIcon,
+  InstagramBrandIcon,
+  WhatsAppBrandIcon,
+} from '../components/TravelJournalSocial';
 
 export const ContactPage: React.FC = () => {
   const { settings } = useOdyssey();
@@ -25,6 +31,9 @@ export const ContactPage: React.FC = () => {
   const instagramUrl = isValidHttpUrl(settings.instagramUrl)
     ? settings.instagramUrl!
     : 'https://www.instagram.com/odysseytur.viagens/';
+  const facebookUrl = isValidHttpUrl(settings.facebookUrl)
+    ? settings.facebookUrl!
+    : FACEBOOK_DEFAULT_URL;
   const hasVipUrl = isValidHttpUrl(settings.vipGroupUrl);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,7 +85,8 @@ export const ContactPage: React.FC = () => {
           {/* Channels */}
           <div className="lg:col-span-5 space-y-8 divide-y divide-[#092B40]/12">
             <div className="space-y-2 pb-6">
-              <p className="text-xs font-medium tracking-[0.12em] text-[#B99A69]">
+              <p className="text-xs font-medium tracking-[0.12em] text-[#B99A69] flex items-center gap-1.5">
+                <WhatsAppBrandIcon className="w-3.5 h-3.5 text-[#25D366]" />
                 WhatsApp oficial
               </p>
               {waUrl ? (
@@ -99,7 +109,8 @@ export const ContactPage: React.FC = () => {
 
             {hasVipUrl && (
               <div className="space-y-2 py-6">
-                <p className="text-xs font-medium tracking-[0.12em] text-[#B99A69]">
+                <p className="text-xs font-medium tracking-[0.12em] text-[#B99A69] flex items-center gap-1.5">
+                  <WhatsAppBrandIcon className="w-3.5 h-3.5 text-[#25D366]" />
                   Comunidade VIP no WhatsApp
                 </p>
                 <a
@@ -115,16 +126,33 @@ export const ContactPage: React.FC = () => {
             )}
 
             <div className="space-y-2 py-6">
-              <p className="text-xs font-medium tracking-[0.12em] text-[#B99A69]">
+              <p className="text-xs font-medium tracking-[0.12em] text-[#B99A69] flex items-center gap-1.5">
+                <InstagramBrandIcon className="w-3.5 h-3.5 text-[#DD2A7B]" />
                 Instagram
               </p>
               <a
                 href={instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 font-display text-2xl text-[#092B40] hover:text-[#124B68]"
+                className="flex items-center gap-2 font-display text-2xl text-[#092B40] hover:text-[#124B68]"
               >
                 {settings.instagramHandle || '@odysseytur.viagens'}
+                <ArrowUpRight size={18} />
+              </a>
+            </div>
+
+            <div className="space-y-2 py-6">
+              <p className="text-xs font-medium tracking-[0.12em] text-[#B99A69] flex items-center gap-1.5">
+                <FacebookBrandIcon className="w-3.5 h-3.5 text-[#1877F2]" />
+                Facebook
+              </p>
+              <a
+                href={facebookUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 font-display text-2xl text-[#092B40] hover:text-[#124B68]"
+              >
+                Odyssey Tur
                 <ArrowUpRight size={18} />
               </a>
             </div>

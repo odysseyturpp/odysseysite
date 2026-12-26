@@ -137,6 +137,7 @@ export interface SiteSettings {
   vipGroupUrl?: string;
   instagramHandle?: string;
   instagramUrl?: string;
+  facebookUrl?: string;
   contactEmail?: string;
   logoUrl?: string;
   heroTitle?: string;

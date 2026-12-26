@@ -256,8 +256,8 @@ export const DestinationsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Interactive 6-Continent Visual Quick-Jump Strip */}
-          <div className="grid grid-flow-col auto-cols-[62vw] sm:auto-cols-[38vw] lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-6 gap-3 sm:gap-4 overflow-x-auto no-scrollbar -mx-6 px-6 lg:mx-0 lg:px-0 pb-1 snap-x snap-mandatory">
+          {/* Interactive 6-Continent Visual Quick-Jump Grid — zero clipped cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5 pb-1">
             {CONTINENTS_ORDER.map((continent) => {
               const meta = CONTINENT_META[continent];
               const isSelected = activeScope === continent;
@@ -266,7 +266,7 @@ export const DestinationsPage: React.FC = () => {
                   key={continent}
                   type="button"
                   onClick={() => handleScopeChange(continent, true)}
-                  className={`group relative snap-start h-[120px] sm:h-[136px] rounded-2xl overflow-hidden text-left border transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A69] ${
+                  className={`group relative h-[104px] sm:h-[124px] lg:h-[136px] rounded-2xl overflow-hidden text-left border transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A69] ${
                     isSelected
                       ? 'border-[#B99A69] ring-1 ring-[#B99A69]/60 -translate-y-0.5'
                       : 'border-white/15 hover:border-white/45 hover:-translate-y-0.5'
@@ -283,11 +283,11 @@ export const DestinationsPage: React.FC = () => {
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-[#04141F]/96 via-[#04141F]/58 to-[#04141F]/18"
                   />
-                  <div className="relative z-10 h-full p-4 flex flex-col justify-end space-y-0.5">
-                    <p className="text-[11px] font-semibold text-[#DFC18C] tabular-nums">
+                  <div className="relative z-10 h-full p-3.5 sm:p-4 flex flex-col justify-end space-y-0.5">
+                    <p className="text-[10px] sm:text-[11px] font-semibold text-[#DFC18C] tabular-nums">
                       {continentCounts[continent]} destinos
                     </p>
-                    <p className="font-display text-lg text-white leading-tight whitespace-nowrap">
+                    <p className="font-display text-base sm:text-lg text-white leading-tight truncate">
                       {meta.shortLabel}
                     </p>
                   </div>
