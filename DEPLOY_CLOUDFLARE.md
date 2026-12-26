@@ -17,8 +17,8 @@ Ao conectar o repositório do GitHub no painel da Cloudflare, use:
 
 ## 2. Rotas da aplicação (SPA)
 
-- Para **Cloudflare Pages**: o arquivo `public/_redirects` (`/* /index.html 200`) já garante que rotas como `/parques`, `/cruzeiros`, `/excursoes`, `/destinos/...` e `/admin` funcionem ao recarregar a página.
 - Para **Cloudflare Workers (Static Assets)**: o arquivo `wrangler.jsonc` já define `"build": { "command": "npm run build" }` e `"not_found_handling": "single-page-application"` apontando para `./dist`.
+- Para **Cloudflare Pages**: sem um arquivo `404.html`, o fallback de SPA para `/index.html` já é automático (o antigo `public/_redirects` com `/* /index.html 200` foi removido porque a API da Cloudflare Workers o rejeita como loop infinito).
 - Os cabeçalhos de segurança e cache estão em `public/_headers`.
 
 ## 3. Passo obrigatório para o login do `/admin`
