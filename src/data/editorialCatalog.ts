@@ -268,9 +268,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   aboutText:
     'A Odyssey Tur conecta pessoas a destinos, experiências e oportunidades de viagem com atendimento digital personalizado para todo o Brasil. Cuidamos de passagens aéreas, hospedagens, pacotes nacionais e internacionais, cruzeiros, ingressos para parques, transfers, seguro viagem, chips internacionais e excursões com saídas programadas.',
   legalInfo: '',
-  seoTitle: 'Odyssey Tur — Destinos, Experiências e Viagens Planejadas',
+  seoTitle: 'Odyssey Tur — Agência de Viagens em Presidente Prudente, SP',
   seoDescription:
-    'Descubra destinos nacionais e internacionais, experiências personalizadas, parques temáticos, cruzeiros e excursões com a Odyssey Tur.',
+    'Agência de viagens em Presidente Prudente e para todo o Brasil. Pacotes, passagens, hotéis, cruzeiros, parques e excursões com atendimento via WhatsApp.',
   storeFlightsUrl: '',
   storeHotelsUrl: '',
   storePackagesUrl: '',

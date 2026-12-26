@@ -7,6 +7,7 @@ import { buildWhatsappUrl, isValidHttpUrl } from '../utils/whatsapp';
 import { BrandLogo } from './BrandLogo';
 import { WhatsAppFab } from './WhatsAppFab';
 import { MobileBottomNav } from './MobileBottomNav';
+import { SeoHead } from './SeoHead';
 import {
   FACEBOOK_DEFAULT_URL,
   FacebookBrandIcon,
@@ -109,6 +110,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           : 'bg-white text-[#17232B]'
       }`}
     >
+      <SeoHead />
       {/* Strict 3-Zone Top Bar Contract */}
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
@@ -419,7 +421,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 />
               </Link>
               <p className="text-sm text-[#DCE8ED]/85 leading-relaxed max-w-sm">
-                Atendimento digital para todo o Brasil. Conectamos você a destinos,
+                Agência de viagens em Presidente Prudente, SP, com atendimento
+                digital para todo o Brasil. Conectamos você a destinos,
                 hospedagens, parques, cruzeiros e excursões com planejamento
                 personalizado.
               </p>

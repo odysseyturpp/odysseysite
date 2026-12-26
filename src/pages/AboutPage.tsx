@@ -48,7 +48,8 @@ export const AboutPage: React.FC = () => {
               {settings.aboutText}
             </p>
             <p className="text-base text-[#17232B]/80 leading-relaxed max-w-2xl">
-              Atendemos clientes de todo o Brasil por meio de canais digitais,
+              Atuamos a partir de Presidente Prudente, SP, e atendemos clientes de
+              todo o Oeste Paulista e do Brasil por meio de canais digitais,
               oferecendo acompanhamento transparente desde a escolha do destino
               até os detalhes finais de embarque. As excursões presenciais possuem
               saídas específicas divulgadas individualmente em nosso calendário.

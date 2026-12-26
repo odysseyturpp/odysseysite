@@ -74,8 +74,9 @@ export const ContactPage: React.FC = () => {
             Contato
           </h1>
           <p className="text-base text-[#DCE8ED] max-w-2xl leading-relaxed">
-            Fale com a equipe da Odyssey Tur para dúvidas, parcerias, reservas e
-            orientações sobre sua próxima viagem.
+            Fale com a equipe da Odyssey Tur em Presidente Prudente, SP e região
+            para dúvidas, parcerias, reservas e orientações sobre sua próxima
+            viagem — com atendimento digital para todo o Brasil.
           </p>
         </div>
       </section>
