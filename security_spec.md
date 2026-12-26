@@ -5,7 +5,7 @@
 - Public visitors may read `settings/site` (non-PII public agency links and copy).
 - Public visitors may CREATE documents in `inquiries` only with strict schema validation, `status == 'new'`, and `createdAt == request.time`. They can NEVER read, list, update, or delete `inquiries` (strict PII isolation).
 - Only verified administrators (`isAdmin()`) may create, update, delete, or read unpublished records across content collections, update `settings/site`, manage `inquiries`, or manage `admins`.
-- `isAdmin()` verifies `request.auth != null && request.auth.token.email_verified == true` AND either the runtime bootstrap email (`odysseyturpp@gmail.com`) or existence in `/admins/{uid}`.
+- `isAdmin()` verifies `request.auth != null && request.auth.token.email_verified == true` AND either a verified runtime bootstrap email (`vinyalonso3@gmail.com`, `odysseyturpp@gmail.com`) or existence in `/admins/{uid}`.
 
 ## 2. Dirty Dozen Attack Payloads (Expected: PERMISSION_DENIED)
 1. Unauthenticated `create` on `/destinations/test` -> Denied (requires `isAdmin()`).

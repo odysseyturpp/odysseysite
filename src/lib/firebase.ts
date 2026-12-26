@@ -2,12 +2,14 @@ import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { ADMIN_BOOTSTRAP_EMAILS } from '../utils/adminAuth';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
-export const ADMIN_BOOTSTRAP_EMAIL = 'odysseyturpp@gmail.com';
+export { ADMIN_BOOTSTRAP_EMAILS };
+export const ADMIN_BOOTSTRAP_EMAIL = ADMIN_BOOTSTRAP_EMAILS[0];
 
 export enum OperationType {
   CREATE = 'create',

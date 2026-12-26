@@ -8,10 +8,15 @@ import {
   Database,
   ShieldAlert,
   Lock,
+  Copy,
+  Users,
 } from 'lucide-react';
 import { useOdyssey } from '../context/OdysseyContext';
 import {
+  addAdminMember,
+  deleteAdminMember,
   deleteEntity,
+  fetchAdminMembers,
   fetchInquiries,
   saveCruise,
   saveDestination,
@@ -26,6 +31,7 @@ import {
   updateInquiryStatus,
 } from '../services/firestoreService';
 import {
+  AdminMemberItem,
   CruiseItem,
   Destination,
   ExcursionAvailability,
@@ -41,6 +47,7 @@ import {
   SiteSettings,
 } from '../types/odyssey';
 import { ONLINE_STORE_CATEGORIES, REGIONS_ORDER } from '../data/editorialCatalog';
+import { ADMIN_BOOTSTRAP_EMAILS, formatFirebaseAuthError } from '../utils/adminAuth';
 import { slugify } from '../utils/whatsapp';
 import { formatDateBR } from '../utils/calendar';
 
@@ -54,6 +61,7 @@ type AdminTab =
   | 'reviews'
   | 'instagram'
   | 'resources'
+  | 'admins'
   | 'settings';
 
 const TAB_LABELS: { id: AdminTab; label: string }[] = [
@@ -66,6 +74,7 @@ const TAB_LABELS: { id: AdminTab; label: string }[] = [
   { id: 'reviews', label: 'Depoimentos' },
   { id: 'instagram', label: 'Instagram' },
   { id: 'resources', label: 'PDFs' },
+  { id: 'admins', label: 'Administradores' },
   { id: 'settings', label: 'Configurações' },
 ];
 
@@ -91,9 +100,13 @@ export const AdminPage: React.FC = () => {
 
   const [tab, setTab] = useState<AdminTab>('overview');
   const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
+  const [adminMembers, setAdminMembers] = useState<AdminMemberItem[]>([]);
+  const [adminDraft, setAdminDraft] = useState({ uid: '', email: '', displayName: '' });
   const [feedback, setFeedback] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [copiedUid, setCopiedUid] = useState(false);
 
   // Settings draft
   const [settingsDraft, setSettingsDraft] = useState<SiteSettings>(settings);
@@ -220,6 +233,9 @@ export const AdminPage: React.FC = () => {
     void fetchInquiries()
       .then(setInquiries)
       .catch(() => setInquiries([]));
+    void fetchAdminMembers()
+      .then(setAdminMembers)
+      .catch(() => setAdminMembers([]));
   }, [isAdmin, refreshAdminData]);
 
   const notify = (msg: string) => {
@@ -251,6 +267,29 @@ export const AdminPage: React.FC = () => {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setSigningIn(true);
+    setErrorMsg('');
+    try {
+      await signInAdmin();
+    } catch (err) {
+      setFeedback('');
+      setErrorMsg(formatFirebaseAuthError(err));
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleCopyUid = async (uid: string) => {
+    try {
+      await navigator.clipboard.writeText(uid);
+      setCopiedUid(true);
+      setTimeout(() => setCopiedUid(false), 2500);
+    } catch {
+      setCopiedUid(false);
+    }
+  };
+
   if (!authReady) {
     return (
       <div className="pt-32 pb-24 text-center text-sm text-[#788993]">
@@ -262,7 +301,7 @@ export const AdminPage: React.FC = () => {
   if (!user) {
     return (
       <div className="pt-20 min-h-screen bg-[#F5F7F8] flex items-center justify-center px-6 py-20">
-        <div className="max-w-md w-full bg-white border border-[#092B40]/12 p-10 space-y-6">
+        <div className="max-w-md w-full bg-white border border-[#092B40]/12 p-8 sm:p-10 space-y-6">
           <div className="flex items-center gap-3 text-[#092B40]">
             <Lock size={22} className="text-[#B99A69]" />
             <p className="text-xs font-medium tracking-[0.14em] text-[#B99A69]">
@@ -273,18 +312,27 @@ export const AdminPage: React.FC = () => {
             Acesso restrito Odyssey Tur
           </h1>
           <p className="text-sm text-[#788993] leading-relaxed">
-            Entre com a conta Google autorizada para gerenciar destinos,
-            experiências, parques, cruzeiros, excursões, Instagram, configurações
-            e solicitações de clientes.
+            Entre com a conta Google autorizada no Firebase Authentication para
+            gerenciar destinos, experiências, parques, cruzeiros, excursões,
+            depoimentos, configurações e solicitações de clientes.
           </p>
           <button
             type="button"
-            onClick={() => void signInAdmin().catch(fail)}
-            className="w-full py-3.5 bg-[#092B40] text-white text-sm font-semibold hover:bg-[#124B68] transition-colors"
+            disabled={signingIn}
+            onClick={() => void handleGoogleSignIn()}
+            className="w-full py-3.5 bg-[#092B40] text-white text-sm font-semibold hover:bg-[#124B68] transition-colors disabled:opacity-60"
           >
-            Entrar com Google
+            {signingIn ? 'Abrindo login Google...' : 'Entrar com Google'}
           </button>
-          {errorMsg && <p className="text-xs text-red-700">{errorMsg}</p>}
+          <p className="text-xs text-[#788993] leading-relaxed">
+            O acesso é liberado apenas para e-mails verificados autorizados nas
+            regras do Firebase ou cadastrados na coleção de administradores.
+          </p>
+          {errorMsg && (
+            <div role="alert" className="p-3 bg-red-50 border border-red-200 text-xs text-red-800">
+              {errorMsg}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -293,22 +341,54 @@ export const AdminPage: React.FC = () => {
   if (!isAdmin) {
     return (
       <div className="pt-20 min-h-screen bg-[#F5F7F8] flex items-center justify-center px-6 py-20">
-        <div className="max-w-md w-full bg-white border border-[#092B40]/12 p-10 space-y-5">
+        <div className="max-w-md w-full bg-white border border-[#092B40]/12 p-8 sm:p-10 space-y-5">
           <ShieldAlert size={28} className="text-amber-700" />
           <h1 className="font-display text-2xl text-[#092B40]">
             Conta sem permissão administrativa
           </h1>
           <p className="text-sm text-[#788993] leading-relaxed">
-            Você entrou como <strong>{user.email}</strong>, mas este endereço não
-            está autorizado a gerenciar o portal da Odyssey Tur.
+            Você entrou como <strong className="text-[#092B40]">{user.email}</strong>
+            {!user.emailVerified && ' (e-mail ainda não verificado)'}, mas este
+            acesso não está autorizado a gerenciar o portal da Odyssey Tur.
           </p>
-          <button
-            type="button"
-            onClick={() => void signOutAdmin()}
-            className="px-6 py-3 border border-[#092B40]/20 text-sm font-medium text-[#092B40] hover:bg-[#F5F7F8]"
-          >
-            Sair
-          </button>
+          <div className="p-3.5 bg-[#F5F7F8] border border-[#092B40]/10 space-y-2">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#788993]">
+              Seu UID no Firebase
+            </p>
+            <div className="flex items-center justify-between gap-2">
+              <code className="text-xs text-[#092B40] break-all">{user.uid}</code>
+              <button
+                type="button"
+                onClick={() => void handleCopyUid(user.uid)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#092B40]/20 text-[#092B40] hover:bg-white shrink-0"
+              >
+                {copiedUid ? <Check size={13} /> : <Copy size={13} />}
+                {copiedUid ? 'Copiado' : 'Copiar UID'}
+              </button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={signingIn}
+              onClick={() => void handleGoogleSignIn()}
+              className="px-5 py-3 bg-[#092B40] text-white text-sm font-medium hover:bg-[#124B68] disabled:opacity-60"
+            >
+              {signingIn ? 'Abrindo...' : 'Trocar conta Google'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void signOutAdmin()}
+              className="px-5 py-3 border border-[#092B40]/20 text-sm font-medium text-[#092B40] hover:bg-[#F5F7F8]"
+            >
+              Sair
+            </button>
+          </div>
+          {errorMsg && (
+            <div role="alert" className="p-3 bg-red-50 border border-red-200 text-xs text-red-800">
+              {errorMsg}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -1189,6 +1269,158 @@ export const AdminPage: React.FC = () => {
                   <button type="button" onClick={() => void runAction(() => deleteEntity('resources', r.id), 'Excluído.')} className="p-2 text-red-700 hover:bg-red-50"><Trash2 size={15} /></button>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB: ADMINS */}
+        {tab === 'admins' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form
+              className="lg:col-span-5 bg-white border border-[#092B40]/10 p-6 space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void (async () => {
+                  setBusy(true);
+                  setErrorMsg('');
+                  try {
+                    await addAdminMember(adminDraft);
+                    const updated = await fetchAdminMembers();
+                    setAdminMembers(updated);
+                    setAdminDraft({ uid: '', email: '', displayName: '' });
+                    notify('Administrador autorizado no Firebase.');
+                  } catch (err) {
+                    setFeedback('');
+                    setErrorMsg(
+                      err instanceof Error
+                        ? err.message === 'already-exists'
+                          ? 'Este UID já está cadastrado como administrador.'
+                          : err.message.startsWith('UID ') || err.message.startsWith('Informe ') || err.message.startsWith('O nome ')
+                            ? err.message
+                            : 'Não foi possível autorizar o administrador. Verifique as permissões no Firebase.'
+                        : 'Não foi possível autorizar o administrador.',
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
+                })();
+              }}
+            >
+              <div className="flex items-center gap-2 text-[#092B40]">
+                <Users size={18} className="text-[#B99A69]" />
+                <h2 className="font-display text-2xl">Autorizar administrador</h2>
+              </div>
+              <p className="text-xs text-[#788993] leading-relaxed">
+                Adicione o UID do Firebase Authentication de outra conta Google verificada para liberar acesso ao painel.
+              </p>
+              <div>
+                <label htmlFor="admin-uid" className={labelCls}>UID do Firebase Authentication *</label>
+                <input
+                  id="admin-uid"
+                  required
+                  placeholder="Ex.: aB3dEf..."
+                  className={fieldCls}
+                  value={adminDraft.uid}
+                  onChange={(e) => setAdminDraft({ ...adminDraft, uid: e.target.value })}
+                />
+              </div>
+              <div>
+                <label htmlFor="admin-email" className={labelCls}>E-mail da conta *</label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  required
+                  placeholder="nome@exemplo.com"
+                  className={fieldCls}
+                  value={adminDraft.email}
+                  onChange={(e) => setAdminDraft({ ...adminDraft, email: e.target.value })}
+                />
+              </div>
+              <div>
+                <label htmlFor="admin-name" className={labelCls}>Nome (opcional)</label>
+                <input
+                  id="admin-name"
+                  placeholder="Nome do colaborador"
+                  className={fieldCls}
+                  value={adminDraft.displayName}
+                  onChange={(e) => setAdminDraft({ ...adminDraft, displayName: e.target.value })}
+                />
+              </div>
+              <button
+                disabled={busy}
+                type="submit"
+                className="w-full py-3 bg-[#092B40] text-white text-xs font-semibold hover:bg-[#124B68] disabled:opacity-60"
+              >
+                Autorizar acesso
+              </button>
+            </form>
+
+            <div className="lg:col-span-7 space-y-6">
+              <div className="bg-white border border-[#092B40]/10 p-6 space-y-3">
+                <h2 className="font-display text-2xl text-[#092B40]">
+                  Contas principais (Firebase Rules)
+                </h2>
+                <p className="text-xs text-[#788993]">
+                  Estes e-mails verificados possuem acesso permanente definido diretamente nas regras do Firestore.
+                </p>
+                <ul className="divide-y divide-[#092B40]/10 text-sm">
+                  {ADMIN_BOOTSTRAP_EMAILS.map((email) => (
+                    <li key={email} className="py-2.5 flex items-center justify-between gap-2">
+                      <span className="text-[#092B40] break-all">{email}</span>
+                      <span className="text-[11px] font-medium text-[#B99A69] shrink-0">Principal</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="bg-white border border-[#092B40]/10 p-6 space-y-3">
+                <h2 className="font-display text-2xl text-[#092B40]">
+                  Administradores adicionados ({adminMembers.length})
+                </h2>
+                {adminMembers.length === 0 ? (
+                  <p className="text-sm text-[#788993]">
+                    Nenhum administrador adicional cadastrado na coleção /admins.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[#092B40]/10">
+                    {adminMembers.map((member) => (
+                      <div key={member.uid} className="py-3.5 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-[#092B40] truncate">
+                            {member.displayName || member.email}
+                          </p>
+                          <p className="text-xs text-[#788993] truncate">{member.email}</p>
+                          <p className="text-[11px] text-[#788993]/80 font-mono truncate">
+                            UID: {member.uid}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={`Remover administrador ${member.email}`}
+                          onClick={() =>
+                            void (async () => {
+                              setBusy(true);
+                              setErrorMsg('');
+                              try {
+                                await deleteAdminMember(member.uid);
+                                setAdminMembers((prev) => prev.filter((m) => m.uid !== member.uid));
+                                notify('Acesso removido.');
+                              } catch (err) {
+                                fail(err);
+                              } finally {
+                                setBusy(false);
+                              }
+                            })()
+                          }
+                          className="p-2 text-red-700 hover:bg-red-50 shrink-0"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}

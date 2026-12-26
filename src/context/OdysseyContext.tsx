@@ -132,15 +132,20 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   useEffect(() => {
+    let active = true;
     void testConnection();
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
       const adminFlag = await checkIsAdmin(nextUser);
+      if (!active) return;
+      setUser(nextUser);
       setIsAdmin(adminFlag);
       setAuthReady(true);
       await loadAll(false);
     });
-    return unsub;
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [loadAll]);
 
   const refreshPublicData = useCallback(async () => {
@@ -161,6 +166,8 @@ export const OdysseyProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const signOutAdmin = useCallback(async () => {
     await signOut(auth);
+    setUser(null);
+    setIsAdmin(false);
   }, []);
 
   return (

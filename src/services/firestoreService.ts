@@ -13,12 +13,16 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import {
-  ADMIN_BOOTSTRAP_EMAIL,
   db,
   handleFirestoreError,
   OperationType,
 } from '../lib/firebase';
 import {
+  isBootstrapAdminEmail,
+  validateAdminMemberInput,
+} from '../utils/adminAuth';
+import {
+  AdminMemberItem,
   CruiseItem,
   Destination,
   ExcursionItem,
@@ -51,7 +55,7 @@ function sanitizeId(raw: string): string {
 
 export async function checkIsAdmin(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified) return false;
-  if (user.email === ADMIN_BOOTSTRAP_EMAIL) return true;
+  if (isBootstrapAdminEmail(user.email, user.emailVerified)) return true;
   try {
     const snap = await getDoc(doc(db, 'admins', user.uid));
     return snap.exists();
@@ -594,3 +598,61 @@ export async function seedEditorialCatalogToFirestore(): Promise<void> {
     handleFirestoreError(error, OperationType.WRITE, 'batch-seed');
   }
 }
+
+export async function fetchAdminMembers(): Promise<AdminMemberItem[]> {
+  try {
+    const q = query(collection(db, 'admins'), limit(50));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => {
+      const data = d.data() as { email?: string; displayName?: string; createdAt?: unknown };
+      return {
+        uid: d.id,
+        email: data.email || '',
+        displayName: data.displayName,
+        createdAt: data.createdAt,
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'admins');
+  }
+}
+
+export async function addAdminMember(input: {
+  uid: string;
+  email: string;
+  displayName?: string;
+}): Promise<void> {
+  const check = validateAdminMemberInput(input);
+  if (!check.valid || !check.normalized) {
+    throw new Error(check.error || 'Dados de administrador inválidos.');
+  }
+  const { uid, email, displayName } = check.normalized;
+  const ref = doc(db, 'admins', uid);
+  const existing = await getDoc(ref);
+  if (existing.exists()) {
+    throw new Error('already-exists');
+  }
+  const payload: Record<string, unknown> = {
+    email,
+    createdAt: serverTimestamp(),
+  };
+  if (displayName) {
+    payload.displayName = displayName;
+  }
+  try {
+    await setDoc(ref, payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `admins/${uid}`);
+  }
+}
+
+export async function deleteAdminMember(uid: string): Promise<void> {
+  const cleanUid = uid.trim();
+  if (!cleanUid) return;
+  try {
+    await deleteDoc(doc(db, 'admins', cleanUid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `admins/${cleanUid}`);
+  }
+}
+

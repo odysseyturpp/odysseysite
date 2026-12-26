@@ -187,3 +187,10 @@ export interface ReviewItem {
   createdAt?: unknown;
   updatedAt?: unknown;
 }
+
+export interface AdminMemberItem {
+  uid: string;
+  email: string;
+  displayName?: string;
+  createdAt?: unknown;
+}
