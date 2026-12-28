@@ -145,6 +145,9 @@ export interface SiteSettings {
   heroImageUrl?: string;
   heroVideoUrl?: string;
   aboutText?: string;
+  cnpj?: string;
+  cadasturNumber?: string;
+  cadasturUrl?: string;
   legalInfo?: string;
   seoTitle?: string;
   seoDescription?: string;

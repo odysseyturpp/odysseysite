@@ -288,6 +288,8 @@ export function buildStructuredDataGraph(
 
   const phone = (settings.whatsappNumber || '').trim();
   const email = (settings.contactEmail || 'contato@odysseytur.com.br').trim();
+  const cnpj = (settings.cnpj || '70.922.137/0001-89').trim() || '70.922.137/0001-89';
+  const cadasturNumber = (settings.cadasturNumber || '').trim();
 
   const travelAgency: Record<string, unknown> = {
     '@type': 'TravelAgency',
@@ -298,7 +300,17 @@ export function buildStructuredDataGraph(
     logo: logoUrl,
     image: toAbsoluteUrl(DEFAULT_OG_IMAGE_PATH),
     description: HOME_SEO_DESCRIPTION,
+    taxID: cnpj,
     email,
+    ...(cadasturNumber
+      ? {
+          identifier: {
+            '@type': 'PropertyValue',
+            name: 'Cadastur',
+            value: cadasturNumber,
+          },
+        }
+      : {}),
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Presidente Prudente',

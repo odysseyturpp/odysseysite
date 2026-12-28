@@ -82,6 +82,9 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
       facebookUrl: data.facebookUrl || DEFAULT_SITE_SETTINGS.facebookUrl,
       contactEmail: data.contactEmail || DEFAULT_SITE_SETTINGS.contactEmail,
       aboutText: data.aboutText || DEFAULT_SITE_SETTINGS.aboutText,
+      cnpj: data.cnpj || DEFAULT_SITE_SETTINGS.cnpj,
+      cadasturNumber: data.cadasturNumber || DEFAULT_SITE_SETTINGS.cadasturNumber,
+      cadasturUrl: data.cadasturUrl || DEFAULT_SITE_SETTINGS.cadasturUrl,
     };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, 'settings/site');
@@ -101,6 +104,9 @@ export async function saveSiteSettings(settings: Partial<SiteSettings>): Promise
     'heroImageUrl',
     'heroVideoUrl',
     'aboutText',
+    'cnpj',
+    'cadasturNumber',
+    'cadasturUrl',
     'legalInfo',
     'seoTitle',
     'seoDescription',

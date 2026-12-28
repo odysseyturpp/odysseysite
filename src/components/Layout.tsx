@@ -8,6 +8,7 @@ import { BrandLogo } from './BrandLogo';
 import { WhatsAppFab } from './WhatsAppFab';
 import { MobileBottomNav } from './MobileBottomNav';
 import { SeoHead } from './SeoHead';
+import { CompanyCredentials } from './CompanyCredentials';
 import {
   FACEBOOK_DEFAULT_URL,
   FacebookBrandIcon,
@@ -529,7 +530,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs text-[#DCE8ED]/70">
+          <CompanyCredentials settings={settings} variant="footer" />
+
+          <div className="pt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs text-[#DCE8ED]/70">
             <p>© {new Date().getFullYear()} Odyssey Tur · odysseytur.com.br</p>
             {settings.legalInfo ? (
               <p className="max-w-xl md:text-right">{settings.legalInfo}</p>

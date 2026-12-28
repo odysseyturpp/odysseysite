@@ -184,7 +184,8 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'whatsappNumber', 'vipGroupUrl', 'instagramHandle', 'instagramUrl',
           'contactEmail', 'logoUrl', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
-          'heroVideoUrl', 'aboutText', 'legalInfo', 'seoTitle', 'seoDescription',
+          'heroVideoUrl', 'aboutText', 'cnpj', 'cadasturNumber', 'cadasturUrl',
+          'legalInfo', 'seoTitle', 'seoDescription',
           'storeFlightsUrl', 'storeHotelsUrl', 'storePackagesUrl',
           'storeCruisesUrl', 'storeParksUrl', 'storeTransfersUrl', 'updatedAt'
         ])
@@ -199,6 +200,9 @@ service cloud.firestore {
         && isOptionalString(data, 'heroImageUrl', 600)
         && isOptionalString(data, 'heroVideoUrl', 600)
         && isOptionalString(data, 'aboutText', 2000)
+        && isOptionalString(data, 'cnpj', 30)
+        && isOptionalString(data, 'cadasturNumber', 60)
+        && isOptionalString(data, 'cadasturUrl', 600)
         && isOptionalString(data, 'legalInfo', 1000)
         && isOptionalString(data, 'seoTitle', 160)
         && isOptionalString(data, 'seoDescription', 320)

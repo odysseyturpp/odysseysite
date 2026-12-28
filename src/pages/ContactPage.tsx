@@ -10,6 +10,7 @@ import {
   InstagramBrandIcon,
   WhatsAppBrandIcon,
 } from '../components/TravelJournalSocial';
+import { CompanyCredentials } from '../components/CompanyCredentials';
 
 export const ContactPage: React.FC = () => {
   const { settings } = useOdyssey();
@@ -171,6 +172,8 @@ export const ContactPage: React.FC = () => {
                 </a>
               </div>
             )}
+
+            <CompanyCredentials settings={settings} variant="contact" />
           </div>
 
           {/* Contact Form */}

@@ -69,12 +69,26 @@ test('buildStructuredDataGraph emits valid TravelAgency for Presidente Prudente 
   const agency = graph.find((item) => item['@type'] === 'TravelAgency');
   assert.ok(agency);
   assert.equal(agency.name, 'Odyssey Tur');
+  assert.equal(agency.taxID, '70.922.137/0001-89');
   assert.equal(agency.telephone, '+55 18 99162-3351');
+  assert.equal('identifier' in agency, false);
   assert.equal('aggregateRating' in agency, false);
   const address = agency.address as Record<string, string>;
   assert.equal(address.addressLocality, 'Presidente Prudente');
   assert.equal(address.addressRegion, 'SP');
   assert.equal('streetAddress' in address, false);
+
+  const ldWithCadastur = buildStructuredDataGraph('/', {
+    cnpj: '70.922.137/0001-89',
+    cadasturNumber: '12.345678.90.0001-0',
+  });
+  const graphWithCadastur = ldWithCadastur['@graph'] as Record<string, unknown>[];
+  const agencyWithCadastur = graphWithCadastur.find((item) => item['@type'] === 'TravelAgency');
+  assert.deepEqual(agencyWithCadastur?.identifier, {
+    '@type': 'PropertyValue',
+    name: 'Cadastur',
+    value: '12.345678.90.0001-0',
+  });
   assert.equal(toAbsoluteUrl('/cruzeiros'), 'https://odysseytur.com.br/cruzeiros');
   assert.ok(truncateDescription('a '.repeat(120)).length <= 158);
 });

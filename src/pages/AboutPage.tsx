@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { useOdyssey } from '../context/OdysseyContext';
 import { isValidHttpUrl } from '../utils/whatsapp';
+import { CompanyCredentials } from '../components/CompanyCredentials';
 
 const PORTFOLIO_ITEMS = [
   'Passagens aéreas nacionais e internacionais',
@@ -87,6 +88,8 @@ export const AboutPage: React.FC = () => {
             </ul>
           </div>
         </div>
+
+        <CompanyCredentials settings={settings} variant="card" />
 
         {publishedResources.length > 0 && (
           <div className="mt-20 pt-14 border-t border-[#092B40]/12 space-y-8">

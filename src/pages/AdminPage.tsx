@@ -1479,8 +1479,39 @@ export const AdminPage: React.FC = () => {
                 <label className={labelCls}>Texto institucional (Sobre)</label>
                 <textarea rows={3} className={fieldCls} value={settingsDraft.aboutText || ''} onChange={(e) => setSettingsDraft({ ...settingsDraft, aboutText: e.target.value })} />
               </div>
+              <div>
+                <label className={labelCls}>CNPJ da empresa</label>
+                <input
+                  className={fieldCls}
+                  placeholder="70.922.137/0001-89"
+                  value={settingsDraft.cnpj || ''}
+                  onChange={(e) => setSettingsDraft({ ...settingsDraft, cnpj: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Número do Cadastur (Ministério do Turismo)</label>
+                <input
+                  className={fieldCls}
+                  placeholder="Ex.: 00.000000.00.0000-0"
+                  value={settingsDraft.cadasturNumber || ''}
+                  onChange={(e) =>
+                    setSettingsDraft({ ...settingsDraft, cadasturNumber: e.target.value })
+                  }
+                />
+              </div>
               <div className="md:col-span-2">
-                <label className={labelCls}>Informações legais no rodapé (CNPJ, Cadastur, endereço)</label>
+                <label className={labelCls}>Link de verificação ou certificado Cadastur (opcional)</label>
+                <input
+                  className={fieldCls}
+                  placeholder="https://cadastur.turismo.gov.br/..."
+                  value={settingsDraft.cadasturUrl || ''}
+                  onChange={(e) =>
+                    setSettingsDraft({ ...settingsDraft, cadasturUrl: e.target.value })
+                  }
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className={labelCls}>Informações legais adicionais no rodapé (endereço, razão social)</label>
                 <input className={fieldCls} value={settingsDraft.legalInfo || ''} onChange={(e) => setSettingsDraft({ ...settingsDraft, legalInfo: e.target.value })} />
               </div>
             </div>
