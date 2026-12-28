@@ -71,3 +71,74 @@ export function formatDepartureCountLabel(count: number): string {
   if (count === 0) return 'Nenhuma saída cadastrada para este período';
   return count === 1 ? '1 saída programada' : `${count} saídas programadas`;
 }
+
+export interface FormattedExcursionPrice {
+  amount: string;
+  unitLabel: string;
+}
+
+function formatBrlNumber(value: number): string {
+  return value.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).replace(/\u00A0/g, ' ');
+}
+
+function parseLooseBrlAmount(rawNumber: string): number | null {
+  const cleaned = rawNumber.trim().replace(/\s+/g, '');
+  if (!cleaned) return null;
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(cleaned)) {
+    return Number(cleaned.replace(/\./g, '').replace(',', '.'));
+  }
+  if (/^\d+(,\d{1,2})?$/.test(cleaned)) {
+    return Number(cleaned.replace(',', '.'));
+  }
+  if (/^\d+(\.\d{1,2})?$/.test(cleaned)) {
+    return Number(cleaned);
+  }
+  return null;
+}
+
+export function formatExcursionPrice(raw?: string): FormattedExcursionPrice | null {
+  const text = (raw || '').trim().replace(/\s+/g, ' ');
+  if (!text) return null;
+
+  const perUnitMatch = text.match(/^(.*?)\s*(?:\/|\bpor\b|\bp\/)\s*(pessoa|adulto|passageiro|assento|vaga)\b.*$/i);
+  const hasPerUnit = Boolean(perUnitMatch);
+  const unitWord = perUnitMatch ? perUnitMatch[2].toLowerCase() : 'pessoa';
+  const mainPart = (perUnitMatch ? perUnitMatch[1] : text).trim();
+
+  const currencyStrip = mainPart.replace(/^R\$\s*/i, '').trim();
+  const parsed = parseLooseBrlAmount(currencyStrip);
+
+  if (parsed !== null && Number.isFinite(parsed) && parsed >= 0) {
+    return {
+      amount: formatBrlNumber(parsed),
+      unitLabel: `por ${unitWord}`,
+    };
+  }
+
+  return {
+    amount: mainPart,
+    unitLabel: hasPerUnit ? `por ${unitWord}` : '',
+  };
+}
+
+export function formatExcursionTime(raw?: string): string {
+  const text = (raw || '').trim().replace(/\s+/g, ' ');
+  if (!text) return '';
+  const match = /^(\d{1,2}):(\d{2})$/.exec(text);
+  if (match) {
+    return `${match[1].padStart(2, '0')}:${match[2]}`;
+  }
+  return text;
+}
+
+export function formatBoardingLocation(raw?: string): string {
+  const text = (raw || '').trim().replace(/\s+/g, ' ');
+  if (!text) return '';
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+

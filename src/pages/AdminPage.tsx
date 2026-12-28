@@ -998,13 +998,19 @@ export const AdminPage: React.FC = () => {
               </div>
               <input placeholder="Local de embarque" className={fieldCls} value={excDraft.boardingLocation} onChange={(e) => setExcDraft({ ...excDraft, boardingLocation: e.target.value })} />
               <div className="grid grid-cols-2 gap-3">
-                <input placeholder="Preço (ex.: R$ 280 / pessoa)" className={fieldCls} value={excDraft.priceText} onChange={(e) => setExcDraft({ ...excDraft, priceText: e.target.value })} />
-                <select className={fieldCls} value={excDraft.availability} onChange={(e) => setExcDraft({ ...excDraft, availability: e.target.value as ExcursionAvailability })}>
-                  <option value="Disponível">Disponível</option>
-                  <option value="Últimas vagas">Últimas vagas</option>
-                  <option value="Lista de espera">Lista de espera</option>
-                  <option value="Esgotado">Esgotado</option>
-                </select>
+                <div>
+                  <label className={labelCls}>Valor por pessoa</label>
+                  <input placeholder="Ex.: 210 ou R$ 210,00" className={fieldCls} value={excDraft.priceText} onChange={(e) => setExcDraft({ ...excDraft, priceText: e.target.value })} />
+                </div>
+                <div>
+                  <label className={labelCls}>Disponibilidade</label>
+                  <select className={fieldCls} value={excDraft.availability} onChange={(e) => setExcDraft({ ...excDraft, availability: e.target.value as ExcursionAvailability })}>
+                    <option value="Disponível">Disponível</option>
+                    <option value="Últimas vagas">Últimas vagas</option>
+                    <option value="Lista de espera">Lista de espera</option>
+                    <option value="Esgotado">Esgotado</option>
+                  </select>
+                </div>
               </div>
               <input placeholder="Política de idade" className={fieldCls} value={excDraft.agePolicy} onChange={(e) => setExcDraft({ ...excDraft, agePolicy: e.target.value })} />
               <input placeholder="Informações de transporte" className={fieldCls} value={excDraft.transportInfo} onChange={(e) => setExcDraft({ ...excDraft, transportInfo: e.target.value })} />

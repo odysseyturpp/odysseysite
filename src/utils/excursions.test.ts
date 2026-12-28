@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {
   computeExcursionStats,
   filterExcursions,
+  formatBoardingLocation,
   formatDepartureCountLabel,
+  formatExcursionPrice,
+  formatExcursionTime,
   getAvailabilityToneClass,
 } from './excursions';
 import { ExcursionItem } from '../types/odyssey';
@@ -67,4 +70,41 @@ test('formatDepartureCountLabel uses clean Portuguese pluralization', () => {
 test('getAvailabilityToneClass returns readable theme-aware classes', () => {
   assert.match(getAvailabilityToneClass('Disponível', false), /text-\[#186A45\]/);
   assert.match(getAvailabilityToneClass('Últimas vagas', true), /text-\[#E6C98F\]/);
+});
+
+test('formatExcursionPrice formats bare numbers, BRL strings, and custom phrases clearly', () => {
+  assert.deepEqual(formatExcursionPrice('210'), {
+    amount: 'R$ 210,00',
+    unitLabel: 'por pessoa',
+  });
+  assert.deepEqual(formatExcursionPrice('210,50'), {
+    amount: 'R$ 210,50',
+    unitLabel: 'por pessoa',
+  });
+  assert.deepEqual(formatExcursionPrice('R$ 280 / pessoa'), {
+    amount: 'R$ 280,00',
+    unitLabel: 'por pessoa',
+  });
+  assert.deepEqual(formatExcursionPrice('1.250'), {
+    amount: 'R$ 1.250,00',
+    unitLabel: 'por pessoa',
+  });
+  assert.deepEqual(formatExcursionPrice('R$ 190 por adulto'), {
+    amount: 'R$ 190,00',
+    unitLabel: 'por adulto',
+  });
+  assert.deepEqual(formatExcursionPrice('Sob consulta'), {
+    amount: 'Sob consulta',
+    unitLabel: '',
+  });
+  assert.equal(formatExcursionPrice('   '), null);
+});
+
+test('formatExcursionTime and formatBoardingLocation normalize display text', () => {
+  assert.equal(formatExcursionTime('7:30'), '07:30');
+  assert.equal(formatExcursionTime('06:45'), '06:45');
+  assert.equal(
+    formatBoardingLocation('feirão de carros - Parque do povo'),
+    'Feirão de carros - Parque do povo',
+  );
 });

@@ -23,7 +23,10 @@ import {
 import {
   ExcursionFilter,
   filterExcursions,
+  formatBoardingLocation,
   formatDepartureCountLabel,
+  formatExcursionPrice,
+  formatExcursionTime,
   getAvailabilityToneClass,
 } from '../utils/excursions';
 import { buildWhatsappUrl } from '../utils/whatsapp';
@@ -446,6 +449,9 @@ export const ExcursionCalendar: React.FC<ExcursionCalendarProps> = ({
                   `Olá! Gostaria de informações sobre a excursão "${exc.title}" (${formatDateBR(exc.date)}).`,
                 );
                 const availabilityCls = getAvailabilityToneClass(exc.availability, isDark);
+                const formattedPrice = formatExcursionPrice(exc.priceText);
+                const formattedTime = formatExcursionTime(exc.time);
+                const formattedBoarding = formatBoardingLocation(exc.boardingLocation);
 
                 return (
                   <article key={exc.id} className="py-7 first:pt-0 space-y-4">
@@ -507,74 +513,130 @@ export const ExcursionCalendar: React.FC<ExcursionCalendarProps> = ({
                       </div>
                     </div>
 
-                    {(exc.time || exc.boardingLocation || exc.agePolicy || exc.transportInfo) && (
+                    {(formattedTime || formattedBoarding || exc.agePolicy || exc.transportInfo) && (
                       <dl
-                        className={`grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs pt-3 border-t ${
+                        className={`grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 pt-4 border-t ${
                           isDark
-                            ? 'border-white/10 text-[#DCE8ED]/80'
-                            : 'border-[#092B40]/8 text-[#4E616D]'
+                            ? 'border-white/10 text-[#DCE8ED]'
+                            : 'border-[#092B40]/10 text-[#17232B]'
                         }`}
                       >
-                        {exc.time && (
-                          <div className="flex items-start gap-2">
+                        {formattedTime && (
+                          <div className="flex items-start gap-2.5">
                             <Clock
-                              size={14}
+                              size={15}
                               className={`shrink-0 mt-0.5 ${isDark ? 'text-[#B99A69]' : 'text-[#124B68]'}`}
                             />
-                            <div>
-                              <dt className="sr-only">Horário</dt>
-                              <dd>{exc.time}</dd>
+                            <div className="space-y-0.5">
+                              <dt
+                                className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                                  isDark ? 'text-[#DCE8ED]/55' : 'text-[#60737E]'
+                                }`}
+                              >
+                                Horário de saída
+                              </dt>
+                              <dd className="text-[13px] font-medium tabular-nums">
+                                {formattedTime}
+                              </dd>
                             </div>
                           </div>
                         )}
-                        {exc.boardingLocation && (
-                          <div className="flex items-start gap-2">
+                        {formattedBoarding && (
+                          <div className="flex items-start gap-2.5">
                             <MapPin
-                              size={14}
+                              size={15}
                               className={`shrink-0 mt-0.5 ${isDark ? 'text-[#B99A69]' : 'text-[#124B68]'}`}
                             />
-                            <div>
-                              <dt className="sr-only">Local de embarque</dt>
-                              <dd>{exc.boardingLocation}</dd>
+                            <div className="space-y-0.5">
+                              <dt
+                                className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                                  isDark ? 'text-[#DCE8ED]/55' : 'text-[#60737E]'
+                                }`}
+                              >
+                                Local de embarque
+                              </dt>
+                              <dd className="text-[13px] font-medium leading-snug">
+                                {formattedBoarding}
+                              </dd>
                             </div>
                           </div>
                         )}
                         {exc.agePolicy && (
-                          <div className="flex items-start gap-2">
+                          <div className="flex items-start gap-2.5">
                             <Users
-                              size={14}
+                              size={15}
                               className={`shrink-0 mt-0.5 ${isDark ? 'text-[#B99A69]' : 'text-[#124B68]'}`}
                             />
-                            <div>
-                              <dt className="sr-only">Política etária</dt>
-                              <dd>{exc.agePolicy}</dd>
+                            <div className="space-y-0.5">
+                              <dt
+                                className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                                  isDark ? 'text-[#DCE8ED]/55' : 'text-[#60737E]'
+                                }`}
+                              >
+                                Política etária
+                              </dt>
+                              <dd className="text-[13px] font-medium leading-snug">
+                                {exc.agePolicy}
+                              </dd>
                             </div>
                           </div>
                         )}
                         {exc.transportInfo && (
-                          <div className="flex items-start gap-2">
+                          <div className="flex items-start gap-2.5">
                             <Bus
-                              size={14}
+                              size={15}
                               className={`shrink-0 mt-0.5 ${isDark ? 'text-[#B99A69]' : 'text-[#124B68]'}`}
                             />
-                            <div>
-                              <dt className="sr-only">Transporte</dt>
-                              <dd>{exc.transportInfo}</dd>
+                            <div className="space-y-0.5">
+                              <dt
+                                className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                                  isDark ? 'text-[#DCE8ED]/55' : 'text-[#60737E]'
+                                }`}
+                              >
+                                Transporte
+                              </dt>
+                              <dd className="text-[13px] font-medium leading-snug">
+                                {exc.transportInfo}
+                              </dd>
                             </div>
                           </div>
                         )}
                       </dl>
                     )}
 
-                    <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-                      {exc.priceText ? (
-                        <span
-                          className={`text-base font-semibold tabular-nums ${
-                            isDark ? 'text-white' : 'text-[#092B40]'
-                          }`}
-                        >
-                          {exc.priceText}
-                        </span>
+                    <div
+                      className={`pt-4 border-t flex flex-col sm:flex-row sm:items-end justify-between gap-4 ${
+                        isDark ? 'border-white/10' : 'border-[#092B40]/10'
+                      }`}
+                    >
+                      {formattedPrice ? (
+                        <div className="space-y-0.5">
+                          <span
+                            className={`block text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                              isDark ? 'text-[#B99A69]' : 'text-[#60737E]'
+                            }`}
+                          >
+                            Valor
+                          </span>
+                          <div className="flex items-baseline gap-1.5">
+                            <span
+                              className={`text-xl font-semibold tabular-nums tracking-tight ${
+                                isDark ? 'text-white' : 'text-[#092B40]'
+                              }`}
+                            >
+                              {formattedPrice.amount}
+                            </span>
+                            {formattedPrice.unitLabel && (
+                              <span
+                                className={`text-xs ${
+                                  isDark ? 'text-[#DCE8ED]/70' : 'text-[#60737E]'
+                                }`}
+                              >
+                                {formattedPrice.unitLabel}
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       ) : (
                         <span
                           className={`text-xs ${
